@@ -79,6 +79,16 @@
   .pad:nth-child(4n+2){border-bottom:4px solid var(--lime)}
   .pad:nth-child(4n+3){border-bottom:4px solid var(--baby)}
   .pad:nth-child(4n+4){border-bottom:4px solid var(--gold)}
+  .moodtoggles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .moodtoggle{background:linear-gradient(180deg,#2a2a2e,#17171a);color:var(--lime);border:2px solid var(--lime);border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
+  .moodtoggle.off{color:var(--muted);border-color:#4a4a52;text-decoration:line-through}
+  .loopcard.dim{opacity:.45}
+  .loopedit{margin-top:12px;border-top:1px dashed #44444c;padding-top:10px}
+  .loopedit label{margin:6px 0 2px;font-size:.8rem}
+  .loopedit select{padding:6px 8px;font-size:.88rem}
+  .editbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .smallbtn.on{background:#241239;border-color:var(--purple);color:#e9d5ff}
+  .smallbtn:disabled{opacity:.4;cursor:not-allowed}
   .statusline{margin-top:12px;font-size:.94rem;color:var(--baby);font-weight:700;min-height:22px}
   .statusline.err{color:var(--red)}
   .statusline.ok{color:var(--lime)}
@@ -158,7 +168,10 @@
 
   <div class="panel">
     <h2>🎧 3. Loop library — pick a mood</h2>
-    <p class="hint">Every loop is royalty-free ManBot music. Tap <strong>Preview</strong> to hear a loop on its own for two bars, or <strong>Add to track</strong> to drop it into its layer — swapping works live while the track plays.</p>
+    <p class="hint">Every loop is royalty-free ManBot music. Tap <strong>Preview</strong> to hear a loop on its own for two bars, or <strong>Add to track</strong> to drop it into its layer — swapping works live while the track plays. Each beat card has its own editing controls — volume, pitch, mute, solo and on/off — so you can shape every sample right where it sits.</p>
+    <label style="margin-top:0">Preset beats by mood — tap to switch a mood on or off</label>
+    <div class="moodtoggles" id="moodToggles"></div>
+    <p class="hint" style="margin-bottom:10px">Switching a mood off silences its preset beats everywhere, including any already in your track. Switch it back on and they come right back, exactly as you left them.</p>
     <div class="moodtabs" id="moodTabs"></div>
     <div class="loops" id="loopGrid"></div>
     <p class="statusline" id="libraryStatus" role="status"></p>
@@ -166,8 +179,13 @@
 
   <div class="panel">
     <h2>🥁 4. Sampler pads</h2>
-    <p class="hint">Tap the pads to play sounds live over your track — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Pads are live-only: they are not baked into the export.</p>
+    <p class="hint">Tap the pads to play sounds live over your track — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Hit <strong>Record pads</strong> to capture a pad performance over a 4-bar loop: it plays back in time with your track and is baked into the WAV export.</p>
     <div class="pads" id="padGrid"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="bigbtn" id="recordPadsBtn" type="button">● Record pads (4 bars)</button>
+      <button class="ghostbtn" id="playPadsBtn" type="button" style="margin-top:0" disabled>▶ Pad playback: on</button>
+    </div>
+    <button class="ghostbtn" id="clearPadsBtn" type="button" disabled>🗑 Clear recorded pads</button>
     <p class="statusline" id="padStatus" role="status"></p>
   </div>
 
@@ -182,6 +200,16 @@
     <label for="voiceFile">…or upload a voice clip (MP3, WAV, M4A)</label>
     <input type="file" id="voiceFile" accept="audio/*">
     <div id="voiceInfo"></div>
+    <label for="voiceMod">Voice mod — effect on your recorded voice</label>
+    <select id="voiceMod">
+      <option value="none" selected>None — my real voice</option>
+      <option value="robot">🤖 Robot</option>
+      <option value="chipmunk">🐿 Chipmunk (pitch up, faster)</option>
+      <option value="deep">🦁 Deep (pitch down, slower)</option>
+      <option value="echo">🏔 Echo</option>
+      <option value="reverb">⛪ Reverb (big room)</option>
+    </select>
+    <p class="hint" id="voiceModHint" style="margin:6px 0 0">Pick a mod, then press Play mix to hear it. The mod is baked into your WAV export. Chipmunk and Deep also change the speed and length of the clip — that is how the pitch trick works on a device.</p>
     <label for="voiceVol">Voice volume — <span id="voiceVolVal">90%</span></label>
     <input type="range" id="voiceVol" min="0" max="100" step="1" value="90">
     <p class="statusline" id="voiceStatus" role="status">No voice clip yet — record one or upload one.</p>
@@ -189,7 +217,7 @@
 
   <div class="panel">
     <h2>💿 6. Export your mix</h2>
-    <p class="hint">Renders your loops plus your voice into a WAV file you can drop straight into Video Creator or any editor. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
+    <p class="hint">Renders your loops, your recorded pad performance and your voice (with its voice mod) into a WAV file you can drop straight into Video Creator or any editor. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
     <label for="exportBars">Length</label>
     <select id="exportBars">
       <option value="2">2 bars — quick sting</option>
@@ -219,7 +247,8 @@
     <details><summary>Can I really post videos with this music anywhere?</summary><p>Yes. Every loop in the library is royalty-free ManBot music made for creators, so there is no copyright strike waiting for you on Facebook, Instagram, Threads, TikTok, X or YouTube. That is the whole point of the studio.</p></details>
     <details><summary>Does my recording get uploaded anywhere?</summary><p>No. Recording, mixing and exporting all happen locally on your device. Nothing you record or upload leaves your phone or computer, and there is no login.</p></details>
     <details><summary>The microphone did not work — why?</summary><p>Your browser asks permission the first time you tap Record — tap Allow. If you tapped Block by mistake, open your browser's site settings for this page, allow the microphone, then try again. You can also upload a voice clip instead.</p></details>
-    <details><summary>Why aren't my sampler pad hits in the export?</summary><p>Pads are for playing live over the track. The export renders your three loop layers plus your voice, clean and in time. Record your voice over the export in Video Creator if you want pad hits in the final video.</p></details>
+    <details><summary>How do I get my sampler pad hits into the export?</summary><p>Tap Record pads and play your hits over the 4-bar loop. Your performance then plays back in time with the track and is baked into the WAV export. Turn pad playback off if you want to hear the track without it, or clear it and record a fresh take.</p></details>
+    <details><summary>What do the voice mods do?</summary><p>Robot, Echo and Reverb dress your voice up without changing its timing. Chipmunk and Deep shift the pitch by playing the clip faster or slower, so the length changes too. Every mod is baked into the export, and None always gives you your real voice back.</p></details>
     <details><summary>What does it cost?</summary><p>$9.99/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Promo codes apply to the Top Tier Bundle and All Access.</p></details>
   </div>
 
@@ -356,8 +385,29 @@ var state = {
     melody:{loopId:"hype-mel-1", vol:0.8, mute:false}
   },
   voiceVol:0.9,
-  exportBars:4
+  exportBars:4,
+  moodOn:{Hype:true,Chill:true,Patriotic:true,Funny:true,Dramatic:true},
+  loopEdits:{},
+  voiceMod:"none"
 };
+/* Per-beat editing state, created on first touch so defaults stay clean */
+function editFor(id){
+  if (!state.loopEdits[id]) state.loopEdits[id]={vol:1,mute:false,solo:false,transpose:0,on:true};
+  return state.loopEdits[id];
+}
+function anySolo(){
+  return ["drums","bass","melody"].some(function(k){
+    var id=state.layers[k].loopId;
+    return id && editFor(id).solo;
+  });
+}
+function loopAudible(loop,ignoreSolo){
+  var e=editFor(loop.id);
+  if (!state.moodOn[loop.mood]) return false;
+  if (!e.on || e.mute) return false;
+  if (!ignoreSolo && anySolo() && !e.solo) return false;
+  return true;
+}
 /* ---------- Audio core ---------- */
 var AC = null, master = null, layerGains = {}, voiceGain = null, padGain = null;
 function ensureAudio(){
@@ -478,7 +528,7 @@ function playLoopStep(ctx,dest,loop,step,t,stepDur,vel){
   if (loop.layer==="drums"){ playDrumStep(ctx,dest,loop.drums,step,t,vel); return; }
   var note = loop.notes[step];
   if (note===null || note===undefined) return;
-  var root = loop.layer==="bass" ? mood.bassRoot : mood.melRoot;
+  var root = (loop.layer==="bass" ? mood.bassRoot : mood.melRoot) + (editFor(loop.id).transpose||0);
   if (loop.layer==="bass"){
     sndBass(ctx,dest,t,midiHz(root+note),stepDur*1.8,loop.wave,vel);
   } else if (Array.isArray(note)){
@@ -492,8 +542,19 @@ function playLoopStep(ctx,dest,loop,step,t,stepDur,vel){
 }
 
 /* ---------- Sequencer ---------- */
-var seq = { playing:false, mode:"track", timer:null, step:0, bar:1, nextTime:0,
+var seq = { playing:false, mode:"track", timer:null, step:0, bar:1, nextTime:0, t0:0,
             previewLoop:null, previewStepsLeft:0, uiTimers:[] };
+/* Recorded pad performance: hits stored as step positions inside a 4-bar loop */
+var padRec = { recording:false, pending:false, events:[], startAbsStep:0, playbackOn:true };
+function playPadEventsAtStep(step,bar,t){
+  if (!padRec.events.length || !padRec.playbackOn || padRec.recording) return;
+  var cycleStep=((bar-1)%4)*16+step, sd=stepSeconds();
+  padRec.events.forEach(function(ev){
+    if (Math.floor(ev.step)===cycleStep){
+      PADS[ev.pad].play(AC,padGain,t+(ev.step-cycleStep)*sd);
+    }
+  });
+}
 function stepSeconds(){ return 60/state.bpm/4; }
 function currentSwing(){
   var ids=[state.layers.drums.loopId,state.layers.bass.loopId,state.layers.melody.loopId];
@@ -505,12 +566,24 @@ function planStep(step,bar,t){
   var swing = (step%2===1) ? currentSwing()*sd : 0;
   var tt=t+swing;
   if (seq.mode==="preview" && seq.previewLoop){
-    playLoopStep(AC,master,seq.previewLoop,step,tt,sd,1);
+    if (loopAudible(seq.previewLoop,true))
+      playLoopStep(AC,master,seq.previewLoop,step,tt,sd,editFor(seq.previewLoop.id).vol);
   } else {
     ["drums","bass","melody"].forEach(function(k){
       var id=state.layers[k].loopId;
-      if (id && LOOP_BY_ID[id]) playLoopStep(AC,layerGains[k],LOOP_BY_ID[id],step,tt,sd,1);
+      if (id && LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
+        playLoopStep(AC,layerGains[k],LOOP_BY_ID[id],step,tt,sd,editFor(id).vol);
     });
+    playPadEventsAtStep(step,bar,tt);
+    if (padRec.pending && step===0){
+      padRec.pending=false; padRec.recording=true; padRec.events=[];
+      padRec.startAbsStep=(bar-1)*16;
+      var delay=Math.max(0,(t-AC.currentTime)*1000);
+      seq.uiTimers.push(setTimeout(function(){
+        setStatus("padStatus","🔴 Recording pads — tap your hits now. They loop over 4 bars and play back with the track.","ok");
+        $("recordPadsBtn").textContent="■ Stop pad recording";
+      },delay));
+    }
   }
   if (step%4===0){
     var beat=step/4, delay=Math.max(0,(t-AC.currentTime)*1000);
@@ -551,7 +624,7 @@ function startTransport(mode,previewLoop){
   stopTransport(null,true);
   seq.mode=mode; seq.previewLoop=previewLoop||null;
   seq.previewStepsLeft = mode==="preview" ? 32 : 0;
-  seq.step=0; seq.bar=1; seq.nextTime=AC.currentTime+0.08;
+  seq.step=0; seq.bar=1; seq.nextTime=AC.currentTime+0.08; seq.t0=seq.nextTime;
   seq.playing=true;
   seq.timer=setInterval(seqTick,25);
   seqTick();
@@ -559,6 +632,7 @@ function startTransport(mode,previewLoop){
   return true;
 }
 function stopTransport(msg,keepMsg){
+  if (padRec.recording || padRec.pending) finishPadRecording(true);
   if (seq.timer){ clearInterval(seq.timer); seq.timer=null; }
   seq.uiTimers.forEach(clearTimeout); seq.uiTimers=[];
   seq.playing=false; seq.mode="track"; seq.previewLoop=null;
@@ -579,6 +653,21 @@ function renderLayers(){
     var loopName=document.createElement("div");
     loopName.className="loopname"+(loop?"":" empty");
     loopName.textContent=loop?loop.name:"Nothing here — add a "+LAYER_NAMES[k].toLowerCase()+" loop from the library";
+    if (loop){
+      var le=editFor(loop.id), notes=[];
+      if (!state.moodOn[loop.mood]) notes.push(loop.mood+" mood OFF — silenced");
+      if (!le.on) notes.push("beat off");
+      if (le.mute) notes.push("beat muted");
+      if (le.solo) notes.push("solo");
+      if (le.vol!==1) notes.push("beat vol "+Math.round(le.vol*100)+"%");
+      if (le.transpose) notes.push((le.transpose>0?"+":"")+le.transpose+" semitones");
+      if (notes.length){
+        var sub=document.createElement("div");
+        sub.style.cssText="color:var(--gold);font-size:.8rem;font-weight:700";
+        sub.textContent=notes.join(" · ");
+        loopName.appendChild(sub);
+      }
+    }
     var volWrap=document.createElement("div"); volWrap.className="volwrap";
     var volLabel=document.createElement("label");
     volLabel.style.margin="0 0 2px"; volLabel.style.fontSize=".8rem";
@@ -624,22 +713,53 @@ function renderMoodTabs(){
     host.appendChild(b);
   });
 }
+function renderMoodToggles(){
+  var host=$("moodToggles"); host.innerHTML="";
+  MOOD_ORDER.forEach(function(m){
+    var on=!!state.moodOn[m];
+    var b=document.createElement("button");
+    b.type="button"; b.className="moodtoggle"+(on?"":" off");
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.textContent=(on?"🔊 ":"🔇 ")+m+" beats: "+(on?"ON":"OFF");
+    b.addEventListener("click",function(){
+      state.moodOn[m]=!state.moodOn[m];
+      renderMoodToggles(); renderLibrary(); renderLayers();
+      var inTrack=["drums","bass","melody"].filter(function(k){
+        var id=state.layers[k].loopId;
+        return id && LOOP_BY_ID[id].mood===m;
+      });
+      setStatus("libraryStatus", state.moodOn[m]
+        ? m+" preset beats are back ON"+(inTrack.length?" — the "+m+" loop in your track is playing again.":".")
+        : m+" preset beats are OFF — silenced in the library"+(inTrack.length?" and in your track (your loop is kept, just muted until you switch "+m+" back on).":"."),
+        state.moodOn[m]?"ok":"");
+      toast(m+" beats "+(state.moodOn[m]?"on.":"off."));
+    });
+    host.appendChild(b);
+  });
+}
 function renderLibrary(){
   var host=$("loopGrid"); host.innerHTML="";
   var shown=LOOPS.filter(function(l){ return state.moodFilter==="All"||l.mood===state.moodFilter; });
   shown.forEach(function(loop){
     var inTrack = state.layers[loop.layer].loopId===loop.id;
+    var moodOff = !state.moodOn[loop.mood];
+    var ed = editFor(loop.id);
     var card=document.createElement("div");
-    card.className="loopcard"+(inTrack?" intrack":"");
+    card.className="loopcard"+(inTrack?" intrack":"")+(moodOff?" dim":"");
     var tags=document.createElement("div");
     tags.innerHTML='<span class="tag '+MOOD_TAGS[loop.mood]+'">'+loop.mood+'</span> '+
                    '<span class="tag grey">'+LAYER_NAMES[loop.layer]+'</span>'+
-                   (inTrack?' <span class="tag green">IN YOUR TRACK</span>':"");
+                   (inTrack?' <span class="tag green">IN YOUR TRACK</span>':"")+
+                   (moodOff?' <span class="tag red">MOOD OFF</span>':"")+
+                   (!ed.on?' <span class="tag red">BEAT OFF</span>':"")+
+                   (ed.mute?' <span class="tag red">MUTED</span>':"")+
+                   (ed.solo?' <span class="tag amber">SOLO</span>':"");
     var nm=document.createElement("div"); nm.className="lname2"; nm.textContent=loop.name;
     var ds=document.createElement("div"); ds.className="ldesc"; ds.textContent=loop.desc;
     var btns=document.createElement("div"); btns.className="lbtns";
     var prev=document.createElement("button");
     prev.type="button"; prev.className="smallbtn"; prev.textContent="▶ Preview";
+    prev.disabled=moodOff;
     prev.addEventListener("click",function(){
       var bpmBefore=state.bpm;
       state.bpm=MOODS[loop.mood].bpm;
@@ -652,6 +772,7 @@ function renderLibrary(){
     var add=document.createElement("button");
     add.type="button"; add.className="smallbtn";
     add.textContent=inTrack?"✓ In track":"＋ Add to track";
+    add.disabled=moodOff;
     add.addEventListener("click",function(){
       state.layers[loop.layer].loopId=loop.id;
       state.layers[loop.layer].mute=false;
@@ -662,6 +783,61 @@ function renderLibrary(){
     });
     btns.appendChild(prev); btns.appendChild(add);
     card.appendChild(tags); card.appendChild(nm); card.appendChild(ds); card.appendChild(btns);
+    /* Per-beat editing, right on this card */
+    var edit=document.createElement("div"); edit.className="loopedit";
+    var volLab=document.createElement("label");
+    volLab.textContent="Beat volume "+Math.round(ed.vol*100)+"%";
+    var vol=document.createElement("input");
+    vol.type="range"; vol.min="0"; vol.max="100"; vol.value=Math.round(ed.vol*100);
+    vol.setAttribute("aria-label",loop.name+" volume");
+    vol.addEventListener("input",function(){
+      ed.vol=vol.value/100;
+      volLab.textContent="Beat volume "+vol.value+"%";
+      renderLayers();
+    });
+    edit.appendChild(volLab); edit.appendChild(vol);
+    var pitchLab=document.createElement("label");
+    pitchLab.textContent = loop.layer==="drums" ? "Pitch (drums keep their own sound)" : "Pitch — transpose this beat";
+    var pitch=document.createElement("select");
+    pitch.setAttribute("aria-label",loop.name+" pitch");
+    for (var st=-6;st<=6;st++){
+      var opt=document.createElement("option");
+      opt.value=String(st);
+      opt.textContent=st===0?"Original key":(st>0?"+"+st+" semitones":st+" semitones");
+      if (st===ed.transpose) opt.selected=true;
+      pitch.appendChild(opt);
+    }
+    pitch.disabled = loop.layer==="drums";
+    pitch.addEventListener("change",function(){
+      ed.transpose=parseInt(pitch.value,10)||0;
+      renderLayers();
+      setStatus("libraryStatus","“"+loop.name+"” pitch set to "+(ed.transpose===0?"original key":(ed.transpose>0?"+":"")+ed.transpose+" semitones")+".","ok");
+    });
+    edit.appendChild(pitchLab); edit.appendChild(pitch);
+    var ebtns=document.createElement("div"); ebtns.className="editbtns";
+    function editBtn(label,isOn,fn){
+      var b=document.createElement("button");
+      b.type="button"; b.className="smallbtn"+(isOn?" on":"");
+      b.textContent=label; b.setAttribute("aria-pressed",isOn?"true":"false");
+      b.addEventListener("click",fn);
+      return b;
+    }
+    ebtns.appendChild(editBtn(ed.on?"Beat: ON":"Beat: OFF",ed.on,function(){
+      ed.on=!ed.on; renderLibrary(); renderLayers();
+      setStatus("libraryStatus","“"+loop.name+"” beat switched "+(ed.on?"ON.":"OFF — silent until you switch it back on."),ed.on?"ok":"");
+    }));
+    ebtns.appendChild(editBtn(ed.mute?"🔇 Muted":"Mute",ed.mute,function(){
+      ed.mute=!ed.mute; renderLibrary(); renderLayers();
+      setStatus("libraryStatus","“"+loop.name+"” "+(ed.mute?"muted.":"unmuted."),ed.mute?"":"ok");
+    }));
+    ebtns.appendChild(editBtn(ed.solo?"★ Solo":"Solo",ed.solo,function(){
+      ed.solo=!ed.solo; renderLibrary(); renderLayers();
+      setStatus("libraryStatus",ed.solo
+        ? "Soloing “"+loop.name+"” — other track layers are silenced while solo is on."
+        : "Solo off for “"+loop.name+"” — all layers play again.","ok");
+    }));
+    edit.appendChild(ebtns);
+    card.appendChild(edit);
     host.appendChild(card);
   });
   if (!shown.length) host.innerHTML='<div class="empty">No loops in this mood yet.</div>';
@@ -715,7 +891,35 @@ function hitPad(i,btn){
   if (!ensureAudio()){ setStatus("padStatus","Audio is not available in this browser, so the pads cannot play here.","err"); return; }
   PADS[i].play(AC,padGain,AC.currentTime+0.01);
   if (btn){ btn.classList.add("hit"); setTimeout(function(){ btn.classList.remove("hit"); },160); }
-  setStatus("padStatus",PADS[i].name+"! Pads play live over your track and are not baked into the export.");
+  if (padRec.recording && seq.playing && seq.mode==="track"){
+    var posSteps=(AC.currentTime-seq.t0)/stepSeconds();
+    var rel=((posSteps-padRec.startAbsStep)%64+64)%64;
+    padRec.events.push({pad:i,step:rel});
+    setStatus("padStatus","🔴 Recording pads — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" captured. Tap Stop pad recording when your 4-bar performance is done.","ok");
+  } else {
+    setStatus("padStatus",PADS[i].name+"! Record pads to capture hits like this into your track and export.");
+  }
+}
+function renderPadRecUI(){
+  var has=padRec.events.length>0;
+  $("playPadsBtn").disabled=!has;
+  $("clearPadsBtn").disabled=!has;
+  $("playPadsBtn").textContent=padRec.playbackOn?"▶ Pad playback: on":"⏸ Pad playback: off";
+  if (!padRec.recording && !padRec.pending)
+    $("recordPadsBtn").textContent=has?"● Re-record pads (4 bars)":"● Record pads (4 bars)";
+}
+function finishPadRecording(fromStop){
+  var wasRecording=padRec.recording||padRec.pending;
+  padRec.recording=false; padRec.pending=false;
+  renderPadRecUI();
+  if (!wasRecording) return;
+  if (padRec.events.length){
+    padRec.playbackOn=true; renderPadRecUI();
+    setStatus("padStatus","✅ Pad performance saved — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" looping over 4 bars, in time with your track and baked into the export."+(fromStop?" Press Play to hear it.":""),"ok");
+    toast("Pad performance saved.");
+  } else {
+    setStatus("padStatus","Pad recording stopped with no hits captured — tap Record pads and play the pads while the track runs.","err");
+  }
 }
 function renderPads(){
   var host=$("padGrid"); host.innerHTML="";
@@ -731,6 +935,41 @@ document.addEventListener("keydown",function(e){
   if (e.target && (e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT")) return;
   var n=parseInt(e.key,10);
   if (n>=1&&n<=8) hitPad(n-1,$("padGrid").children[n-1]);
+});
+
+$("recordPadsBtn").addEventListener("click",function(){
+  if (padRec.recording || padRec.pending){ finishPadRecording(false); return; }
+  if (!ensureAudio()){ setStatus("padStatus","Audio is not available in this browser, so pads cannot record here.","err"); return; }
+  var anyLoop=["drums","bass","melody"].some(function(k){ return !!state.layers[k].loopId; });
+  if (!anyLoop){
+    setStatus("padStatus","Add at least one loop to your track first — pad recording loops in time with the track.","err");
+    toast("Add a loop first, then record pads.");
+    return;
+  }
+  $("recordPadsBtn").textContent="■ Stop pad recording";
+  if (!seq.playing || seq.mode!=="track"){
+    if (startTransport("track")){
+      padRec.pending=true;
+      setStatus("padStatus","🎬 Count-in — track starting, pad recording begins on the next bar. Get your fingers ready…","ok");
+      setStatus("transportStatus","Playing at "+state.bpm+" BPM — recording your pad performance.");
+    } else { renderPadRecUI(); }
+  } else {
+    padRec.pending=true;
+    setStatus("padStatus","🎬 Count-in — pad recording starts on the next bar. Get your fingers ready…","ok");
+  }
+});
+$("playPadsBtn").addEventListener("click",function(){
+  padRec.playbackOn=!padRec.playbackOn;
+  renderPadRecUI();
+  setStatus("padStatus",padRec.playbackOn
+    ? "Pad playback ON — your recorded hits play with the track and go into the export."
+    : "Pad playback OFF — recorded hits are kept but silent, and left out of the export until you switch playback back on.",
+    padRec.playbackOn?"ok":"");
+});
+$("clearPadsBtn").addEventListener("click",function(){
+  padRec.events=[]; padRec.recording=false; padRec.pending=false;
+  renderPadRecUI();
+  setStatus("padStatus","Recorded pads cleared. Tap Record pads for a fresh take.");
 });
 
 /* ---------- Transport controls ---------- */
@@ -777,6 +1016,58 @@ function setVoiceBuffer(buf,name){
   renderVoiceInfo();
   setStatus("voiceStatus","Voice ready: "+name+" ("+fmtDur(buf.duration)+"). Press “Play mix” to hear it over your track, or export below.","ok");
   toast("Voice clip ready.");
+}
+var VOICE_MODS={
+  none:{label:"None — my real voice",rate:1},
+  robot:{label:"Robot",rate:1},
+  chipmunk:{label:"Chipmunk (pitch up, faster)",rate:1.5},
+  deep:{label:"Deep (pitch down, slower)",rate:0.7},
+  echo:{label:"Echo",rate:1},
+  reverb:{label:"Reverb (big room)",rate:1}
+};
+function impulseBuffer(ctx){
+  var rate=ctx.sampleRate, len=Math.floor(rate*2.2);
+  var buf=ctx.createBuffer(2,len,rate);
+  for (var c=0;c<2;c++){
+    var d=buf.getChannelData(c);
+    for (var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);
+  }
+  return buf;
+}
+/* Connects a voice source through the chosen mod into dest. Works live + offline. */
+function connectVoice(ctx,source,dest){
+  var mod=state.voiceMod||"none";
+  source.playbackRate.value=(VOICE_MODS[mod]||VOICE_MODS.none).rate;
+  if (mod==="robot"){
+    var ring=ctx.createGain(); ring.gain.value=0;
+    var osc=ctx.createOscillator(); osc.type="square"; osc.frequency.value=52;
+    var depth=ctx.createGain(); depth.gain.value=0.85;
+    osc.connect(depth); depth.connect(ring.gain);
+    var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1200; bp.Q.value=0.6;
+    source.connect(ring); ring.connect(bp); bp.connect(dest);
+    osc.start();
+    source.onended=(function(prev){ return function(){ try{osc.stop();}catch(e){} if(prev)prev(); }; })(source.onended);
+  } else if (mod==="echo"){
+    var dry=ctx.createGain(); dry.gain.value=0.9;
+    var delay=ctx.createDelay(1); delay.delayTime.value=0.28;
+    var fb=ctx.createGain(); fb.gain.value=0.35;
+    var wet=ctx.createGain(); wet.gain.value=0.4;
+    source.connect(dry); dry.connect(dest);
+    source.connect(delay); delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(dest);
+  } else if (mod==="reverb"){
+    var dry2=ctx.createGain(); dry2.gain.value=0.85;
+    var conv=ctx.createConvolver(); conv.buffer=impulseBuffer(ctx);
+    var wet2=ctx.createGain(); wet2.gain.value=0.5;
+    source.connect(dry2); dry2.connect(dest);
+    source.connect(conv); conv.connect(wet2); wet2.connect(dest);
+  } else {
+    source.connect(dest);
+  }
+}
+function voicePlayDuration(){
+  if (!voiceBuffer) return 0;
+  return voiceBuffer.duration/((VOICE_MODS[state.voiceMod]||VOICE_MODS.none).rate);
 }
 function stopVoiceSource(){
   if (voiceSource){ try{ voiceSource.onended=null; voiceSource.stop(); }catch(e){} voiceSource=null; }
@@ -844,6 +1135,14 @@ $("voiceVol").addEventListener("input",function(){
   $("voiceVolVal").textContent=this.value+"%";
   if (AC && voiceGain) voiceGain.gain.value=state.voiceVol;
 });
+$("voiceMod").addEventListener("change",function(){
+  state.voiceMod=this.value;
+  var label=VOICE_MODS[state.voiceMod].label;
+  setStatus("voiceStatus", state.voiceMod==="none"
+    ? "Voice mod off — your real voice, exactly as recorded."
+    : "Voice mod set to "+label+". Press Play mix to hear it; it will be baked into the export.","ok");
+  toast("Voice mod: "+label);
+});
 $("playMixBtn").addEventListener("click",function(){
   if (mixPlaying){ stopVoiceSource(); stopTransport("Mix stopped."); return; }
   if (!voiceBuffer){ setStatus("voiceStatus","Record or upload a voice clip first, then play the mix.","err"); return; }
@@ -852,16 +1151,16 @@ $("playMixBtn").addEventListener("click",function(){
   var anyLoop=["drums","bass","melody"].some(function(k){ return !!state.layers[k].loopId; });
   if (anyLoop) startTransport("track");
   voiceSource=AC.createBufferSource(); voiceSource.buffer=voiceBuffer;
-  voiceSource.connect(voiceGain);
   voiceSource.onended=function(){
     stopVoiceSource();
     stopTransport("Mix finished — export it below to keep it.");
     setStatus("voiceStatus","Mix finished. Like it? Export it as a WAV below.","ok");
   };
+  connectVoice(AC,voiceSource,voiceGain);
   voiceSource.start(AC.currentTime+0.08);
   mixPlaying=true;
   $("playMixBtn").textContent="■ Stop mix";
-  setStatus("voiceStatus","Playing your voice over the track…","ok");
+  setStatus("voiceStatus","Playing your voice over the track"+(state.voiceMod!=="none"?" with the "+VOICE_MODS[state.voiceMod].label+" mod":"")+"…","ok");
 });
 
 /* ---------- Export WAV (offline render) ---------- */
@@ -889,7 +1188,7 @@ function encodeWav(buffer){
 $("exportBars").addEventListener("change",function(){ state.exportBars=parseInt(this.value,10); });
 $("exportBtn").addEventListener("click",function(){
   var anyLoop=["drums","bass","melody"].some(function(k){ return !!state.layers[k].loopId; });
-  if (!anyLoop && !voiceBuffer){
+  if (!anyLoop && !voiceBuffer && !(padRec.events.length&&padRec.playbackOn)){
     setStatus("exportStatus","Nothing to export yet — add a loop to your track or record a voice clip first.","err");
     toast("Add a loop or a voice clip first.");
     return;
@@ -901,13 +1200,13 @@ $("exportBtn").addEventListener("click",function(){
   }
   var bars=state.exportBars, sd=stepSeconds();
   var dur=bars*16*sd;
-  if (voiceBuffer) dur=Math.max(dur,voiceBuffer.duration+0.3);
+  if (voiceBuffer) dur=Math.max(dur,voicePlayDuration()+0.3);
   if (dur>180){
     setStatus("exportStatus","That mix would run over 3 minutes ("+fmtDur(dur)+"), which is too long to render here. Shorten the voice clip or pick fewer bars.","err");
     return;
   }
   var btn=$("exportBtn"); btn.disabled=true; btn.textContent="Rendering your mix…";
-  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+")"+(voiceBuffer?" with your voice":"")+"…");
+  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+")"+(voiceBuffer?" with your voice":"")+(padRec.events.length&&padRec.playbackOn?" and your recorded pads":"")+"…");
   $("exportFallback").innerHTML="";
   var rate=44100;
   var ctx=new OfflineCtx(2,Math.ceil(rate*dur),rate);
@@ -919,18 +1218,30 @@ $("exportBtn").addEventListener("click",function(){
   ["drums","bass","melody"].forEach(function(k){
     var L=state.layers[k];
     if (!L.loopId || L.mute) return;
-    var g=ctx.createGain(); g.gain.value=L.vol; g.connect(out);
     var loop=LOOP_BY_ID[L.loopId];
+    if (!loopAudible(loop)) return;
+    var g=ctx.createGain(); g.gain.value=L.vol; g.connect(out);
     var totalSteps=Math.ceil(dur/sd);
     for (var s=0;s<totalSteps;s++){
       var t=s*sd+((s%2===1)?swing*sd:0);
       if (t>=dur) break;
-      playLoopStep(ctx,g,loop,s%16,t,sd,1);
+      playLoopStep(ctx,g,loop,s%16,t,sd,editFor(loop.id).vol);
     }
   });
+  if (padRec.events.length && padRec.playbackOn){
+    var pg=ctx.createGain(); pg.gain.value=0.9; pg.connect(out);
+    var cycleDur=64*sd;
+    for (var cyc=0;cyc*cycleDur<dur;cyc++){
+      padRec.events.forEach(function(ev){
+        var t=cyc*cycleDur+ev.step*sd;
+        if (t<dur) PADS[ev.pad].play(ctx,pg,t);
+      });
+    }
+  }
   if (voiceBuffer){
     var vg=ctx.createGain(); vg.gain.value=state.voiceVol; vg.connect(out);
-    var vs=ctx.createBufferSource(); vs.buffer=voiceBuffer; vs.connect(vg);
+    var vs=ctx.createBufferSource(); vs.buffer=voiceBuffer;
+    connectVoice(ctx,vs,vg);
     vs.start(0);
   }
   ctx.startRendering().then(function(rendered){
@@ -967,8 +1278,9 @@ function downloadBlob(blob,fname){
   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
 $("savePresetBtn").addEventListener("click",function(){
-  var preset={app:"manbot-music-studio",version:1,bpm:state.bpm,voiceVol:state.voiceVol,
-    exportBars:state.exportBars,layers:{}};
+  var preset={app:"manbot-music-studio",version:2,bpm:state.bpm,voiceVol:state.voiceVol,
+    exportBars:state.exportBars,moodOn:state.moodOn,loopEdits:state.loopEdits,
+    voiceMod:state.voiceMod,padEvents:padRec.events,padPlaybackOn:padRec.playbackOn,layers:{}};
   ["drums","bass","melody"].forEach(function(k){
     preset.layers[k]={loopId:state.layers[k].loopId,vol:state.layers[k].vol,mute:state.layers[k].mute};
   });
@@ -1014,7 +1326,34 @@ $("loadPresetFile").addEventListener("change",function(){
     if ([2,4,8,16].indexOf(p.exportBars)>=0){
       state.exportBars=p.exportBars; $("exportBars").value=String(p.exportBars);
     }
-    renderLayers(); renderLibrary();
+    if (p.moodOn) MOOD_ORDER.forEach(function(m){
+      if (typeof p.moodOn[m]==="boolean") state.moodOn[m]=p.moodOn[m];
+    });
+    if (p.loopEdits && typeof p.loopEdits==="object"){
+      state.loopEdits={};
+      Object.keys(p.loopEdits).forEach(function(id){
+        if (!LOOP_BY_ID[id]) return;
+        var e=p.loopEdits[id]||{};
+        state.loopEdits[id]={
+          vol:typeof e.vol==="number"?Math.max(0,Math.min(1,e.vol)):1,
+          mute:!!e.mute, solo:!!e.solo,
+          transpose:typeof e.transpose==="number"?Math.max(-6,Math.min(6,Math.round(e.transpose))):0,
+          on:e.on!==false
+        };
+      });
+    }
+    if (p.voiceMod && VOICE_MODS[p.voiceMod]){
+      state.voiceMod=p.voiceMod; $("voiceMod").value=p.voiceMod;
+    }
+    if (Array.isArray(p.padEvents)){
+      padRec.events=p.padEvents.filter(function(ev){
+        return ev && typeof ev.pad==="number" && ev.pad>=0 && ev.pad<8 &&
+               typeof ev.step==="number" && ev.step>=0 && ev.step<64;
+      });
+      padRec.playbackOn=p.padPlaybackOn!==false;
+      renderPadRecUI();
+    }
+    renderMoodToggles(); renderLayers(); renderLibrary();
     setStatus("presetStatus","Preset loaded from “"+file.name+"” — "+state.bpm+" BPM."+
       (bad.length?" Note: the "+bad.join(" and ")+" slot named a loop this studio does not have, so it was left as-is.":" Press Play to hear it."),
       bad.length?"err":"ok");
@@ -1024,10 +1363,12 @@ $("loadPresetFile").addEventListener("change",function(){
 });
 
 /* ---------- Init ---------- */
+renderMoodToggles();
 renderMoodTabs();
 renderLibrary();
 renderLayers();
 renderPads();
+renderPadRecUI();
 renderVoiceInfo();
 </script>
 </body>
