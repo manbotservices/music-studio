@@ -150,7 +150,7 @@
 
   <div class="panel">
     <h2>🎧 1. Beat Sampler</h2>
-    <p class="hint">Your beat library. Every sample is royalty-free ManBot music. Choose <strong>up to 5 samples</strong> for your track — fewer is fine too. Tap <strong>Preview</strong> to hear a sample on its own for two bars, or <strong>Add sample</strong> to choose it. Chosen samples appear in the Control Panel below: tap one there to customize it, or simply use your samples as-is.</p>
+    <p class="hint">Your beat library — it <strong>starts empty</strong>, so the track is all yours.  Every sample is royalty-free ManBot music. Choose <strong>up to 5 samples</strong> for your track — fewer is fine too. Tap <strong>Preview</strong> to hear a sample on its own for two bars, or <strong>Add sample</strong> to choose it. Chosen samples appear in the Control Panel below: tap one there to customize it, or simply use your samples as-is.</p>
     <label style="margin-top:0">Preset beats by mood — tap to switch a mood on or off</label>
     <div class="moodtoggles" id="moodToggles"></div>
     <p class="hint" style="margin-bottom:10px">Switching a mood off silences its preset beats everywhere, including any you have chosen. Switch it back on and they come right back, exactly as you left them.</p>
@@ -163,16 +163,25 @@
       <div class="chosenchips" id="chosenList"></div>
       <div class="sampleeditor" id="sampleEditor"></div>
     </div>
+    <label>Sample take — record your sample changes</label>
+    <p class="hint" style="margin-bottom:10px">Record a 4-bar sample performance: while it records, add, remove, mute, solo or switch moods and every change is captured in time. Play the take back on its own, or let it load into the final mix in section 4.</p>
+    <div class="row">
+      <button class="bigbtn" id="recordSampleBtn" type="button">● Record sample take (4 bars)</button>
+      <button class="ghostbtn" id="playSampleBtn" type="button" style="margin-top:0" disabled>▶ Play samples only</button>
+    </div>
+    <button class="ghostbtn" id="clearSampleBtn" type="button" disabled>🗑 Clear sample take</button>
+    <p class="statusline" id="sampleTakeStatus" role="status">No sample take yet — choose samples (or start empty and add them live), then record.</p>
   </div>
 
   <div class="panel">
     <h2>🥁 2. Beat Machine</h2>
-    <p class="hint">Tap the pads to play sounds live over your track — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Hit <strong>Record pads</strong> to capture a pad performance over a 4-bar loop: it plays back in time with your track and is baked into the export in section 4.</p>
+    <p class="hint">Tap the pads to play sounds live — <strong>on their own, with no samples chosen</strong>, or added on top of your samples — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Hit <strong>Record pads</strong> to capture a pad performance over a 4-bar loop: it plays back in time with your track and is baked into the export in section 4.</p>
     <div class="pads" id="padGrid"></div>
     <div class="row" style="margin-top:14px">
       <button class="bigbtn" id="recordPadsBtn" type="button">● Record pads (4 bars)</button>
       <button class="ghostbtn" id="playPadsBtn" type="button" style="margin-top:0" disabled>▶ Pad playback: on</button>
     </div>
+    <button class="ghostbtn" id="playBeatOnlyBtn" type="button">▶ Play beat machine only</button>
     <button class="ghostbtn" id="clearPadsBtn" type="button" disabled>🗑 Clear recorded pads</button>
     <p class="statusline" id="padStatus" role="status"></p>
   </div>
@@ -181,6 +190,10 @@
     <h2>🎤 3. Voice Recorder</h2>
     <p class="hint">Record vocals or narration with your microphone, or upload a voice clip you already have. Your voice stays on your device — nothing is uploaded, ever. Pick a voice mod and shape it with its sliders.</p>
     <button class="bigbtn" id="recordBtn" type="button">● Record voice</button>
+    <div class="row" style="margin-top:10px">
+      <button class="ghostbtn" id="playVoiceOnlyBtn" type="button" style="margin-top:0" disabled>▶ Play vocals only</button>
+      <button class="ghostbtn" id="clearVoiceBtn" type="button" style="margin-top:0" disabled>🗑 Clear vocals</button>
+    </div>
     <label class="checkrow" for="playWhileRec"><input type="checkbox" id="playWhileRec" checked> Play the track while I record, so I can sing or talk in time</label>
     <label for="voiceFile">…or upload a voice clip (MP3, WAV, M4A)</label>
     <input type="file" id="voiceFile" accept="audio/*">
@@ -236,7 +249,7 @@
 
   <div class="panel">
     <h2>💿 4. Preview and Create</h2>
-    <p class="hint">Preview your track, set the tempo, hear the full mix with your voice, then create the finished WAV. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
+    <p class="hint">Everything loads in here — samples, beat machine and vocals. Switch each section <strong>ON or OFF</strong> below, even live while the final take records, then create the finished WAV. Preview your track, set the tempo, hear the full mix with your voice, then create the finished WAV. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
     <div class="transport">
       <div>
         <button class="bigbtn lime" id="playBtn" type="button">▶ Play track</button>
@@ -251,8 +264,21 @@
         <p class="hint" style="margin:4px 0 0">Slow it down for a chill video, push it up for hype. Tempo changes apply live, mid-track.</p>
       </div>
     </div>
-    <p class="statusline" id="transportStatus" role="status">Ready — choose your samples in the Beat Sampler, then press Play. Sound on!</p>
-    <button class="ghostbtn" id="playMixBtn" type="button" disabled>▶ Play mix (track + voice)</button>
+    <p class="statusline" id="transportStatus" role="status">Ready — the Beat Sampler starts empty. Choose samples, play the beat machine alone, or record vocals, then press Play. Sound on!</p>
+    <label>Final mix sections — toggle live, even during recording</label>
+    <div class="row">
+      <button class="ghostbtn" id="finalToggleSamples" type="button" style="margin-top:0" aria-pressed="true">🎧 Samples: ON</button>
+      <button class="ghostbtn" id="finalToggleBeat" type="button" style="margin-top:0" aria-pressed="true">🥁 Beat Machine: ON</button>
+      <button class="ghostbtn" id="finalToggleVocals" type="button" style="margin-top:0" aria-pressed="true">🎤 Vocals: ON</button>
+    </div>
+    <p class="statusline" id="finalIncluded" role="status"></p>
+    <div class="row">
+      <button class="bigbtn" id="recordFinalBtn" type="button">● Record final take</button>
+      <button class="ghostbtn" id="clearFinalBtn" type="button" style="margin-top:0" disabled>🗑 Clear final take</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">Record final take captures your section ON/OFF moves in time over a 4-bar loop while everything plays. The export then drops and brings back each section exactly where you toggled it. No final take? The export simply uses the toggles as they stand.</p>
+    <p class="statusline" id="finalStatus" role="status">No final take recorded — export will use the section toggles above as they stand.</p>
+    <button class="ghostbtn" id="playMixBtn" type="button">▶ Play mix (track + voice)</button>
     <label for="exportBars">Export length</label>
     <select id="exportBars">
       <option value="2">2 bars — quick sting</option>
@@ -412,7 +438,8 @@ var MOOD_TAGS = {Hype:"purple",Chill:"blue",Patriotic:"green",Funny:"amber",Dram
 var state = {
   bpm:132,
   moodFilter:"All",
-  selected:["hype-drums-1","hype-bass-1","hype-mel-1"],
+  selected:[],
+  finalOn:{samples:true,beat:true,vocals:true},
   activeSampleId:null,
   voiceVol:0.9,
   exportBars:4,
@@ -467,6 +494,7 @@ function ensureAudio(){
   trackGain = AC.createGain(); trackGain.gain.value = 1; trackGain.connect(master);
   voiceGain = AC.createGain(); voiceGain.gain.value = state.voiceVol; voiceGain.connect(master);
   padGain = AC.createGain(); padGain.gain.value = 0.9; padGain.connect(master);
+  refreshGains();
   return AC;
 }
 var noiseCache = new WeakMap();
@@ -587,6 +615,91 @@ var seq = { playing:false, mode:"track", timer:null, step:0, bar:1, nextTime:0, 
             previewLoop:null, previewStepsLeft:0, uiTimers:[] };
 /* Recorded pad performance: hits stored as step positions inside a 4-bar loop */
 var padRec = { recording:false, pending:false, events:[], startAbsStep:0, playbackOn:true };
+/* Per-section takes + final-mix section toggles */
+var sampleRec = { recording:false, pending:false, events:[], startAbsStep:0, playbackOn:true, lastKey:"" };
+var finalRec  = { recording:false, pending:false, events:[], startAbsStep:0, lastKey:"" };
+var sectionSolo = null;   /* 'samples' | 'beat' | 'vocals' while previewing one section alone */
+var finalActive = false;  /* final toggles govern gains while previewing/recording the final mix */
+function snapshotArrangement(){
+  return { selected:state.selected.slice(),
+           moodOn:JSON.parse(JSON.stringify(state.moodOn)),
+           edits:JSON.parse(JSON.stringify(state.loopEdits)) };
+}
+function snapshotAudible(snap,loop){
+  var e=snap.edits[loop.id]||{vol:1,mute:false,solo:false,transpose:0,on:true};
+  if (!snap.moodOn[loop.mood] || !e.on || e.mute) return null;
+  var solo=snap.selected.some(function(id){ return snap.edits[id] && snap.edits[id].solo; });
+  if (solo && !e.solo) return null;
+  return e;
+}
+function sampleSnapshotAt(cycleStep){
+  var snap=null;
+  sampleRec.events.forEach(function(ev){ if (ev.step<=cycleStep) snap=ev.snap; });
+  if (!snap && sampleRec.events.length) snap=sampleRec.events[sampleRec.events.length-1].snap;
+  return snap;
+}
+function finalOnAt(absStep){
+  if (!finalRec.events.length) return state.finalOn;
+  var cycle=((absStep%64)+64)%64, on=null;
+  finalRec.events.forEach(function(ev){ if (ev.step<=cycle) on=ev.on; });
+  if (!on) on=finalRec.events[finalRec.events.length-1].on;
+  return on;
+}
+function refreshGains(){
+  if (!AC) return;
+  var on={samples:true,beat:true,vocals:true};
+  if (sectionSolo){ on={samples:sectionSolo==="samples",beat:sectionSolo==="beat",vocals:sectionSolo==="vocals"}; }
+  else if (finalActive){ on=state.finalOn; }
+  function ramp(g,v){ if (g) g.gain.setTargetAtTime(v,AC.currentTime,0.03); }
+  ramp(trackGain,on.samples?1:0);
+  ramp(padGain,on.beat?0.9:0);
+  ramp(voiceGain,on.vocals?state.voiceVol:0);
+}
+function renderFinalUI(){
+  [["finalToggleSamples","samples","🎧 Samples"],["finalToggleBeat","beat","🥁 Beat Machine"],["finalToggleVocals","vocals","🎤 Vocals"]]
+  .forEach(function(cfg){
+    var b=$(cfg[0]), on=state.finalOn[cfg[1]];
+    b.textContent=cfg[2]+": "+(on?"ON":"OFF");
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.style.opacity=on?"1":"0.55";
+  });
+  var inc=[];
+  if (state.finalOn.samples) inc.push("Samples"+(sampleRec.events.length&&sampleRec.playbackOn?" (recorded take)":" ("+state.selected.length+" chosen)"));
+  if (state.finalOn.beat) inc.push("Beat Machine"+(padRec.events.length&&padRec.playbackOn?" ("+padRec.events.length+" recorded hits)":" (live pads)"));
+  if (state.finalOn.vocals) inc.push("Vocals"+(voiceBuffer?" ("+voiceName+")":" (none recorded yet)"));
+  setStatus("finalIncluded","In the final take: "+(inc.length?inc.join(" + "):"nothing — every section is OFF")+
+    (finalRec.events.length?" · recorded toggle moves will be applied in the export.":"."), inc.length?"ok":"err");
+  $("clearFinalBtn").disabled=!finalRec.events.length;
+}
+function renderSampleTakeUI(){
+  var has=sampleRec.events.length>0;
+  $("clearSampleBtn").disabled=!has;
+  $("playSampleBtn").disabled=!(has||state.selected.length);
+  if (!sampleRec.recording && !sampleRec.pending)
+    $("recordSampleBtn").textContent=has?"● Re-record sample take (4 bars)":"● Record sample take (4 bars)";
+}
+function finishSampleRecording(fromStop){
+  var was=sampleRec.recording||sampleRec.pending;
+  sampleRec.recording=false; sampleRec.pending=false;
+  renderSampleTakeUI(); renderFinalUI();
+  if (!was) return;
+  if (sampleRec.events.length){
+    sampleRec.playbackOn=true; renderSampleTakeUI(); renderFinalUI();
+    setStatus("sampleTakeStatus","✅ Sample take saved — your sample changes loop over 4 bars. Play samples only to hear it alone; it loads into the final mix in section 4."+(fromStop?" Press Play to hear it.":""),"ok");
+    toast("Sample take saved.");
+  } else setStatus("sampleTakeStatus","Sample recording stopped with no changes captured — record again and add, mute or switch samples while it runs.","err");
+}
+function finishFinalRecording(fromStop){
+  var was=finalRec.recording||finalRec.pending;
+  finalRec.recording=false; finalRec.pending=false;
+  $("recordFinalBtn").textContent=finalRec.events.length?"● Re-record final take":"● Record final take";
+  renderFinalUI();
+  if (!was) return;
+  if (finalRec.events.length){
+    setStatus("finalStatus","✅ Final take saved — your section ON/OFF moves loop over 4 bars and the export will follow them exactly."+(fromStop?"":" Create the WAV below when ready."),"ok");
+    toast("Final take saved.");
+  } else setStatus("finalStatus","Final recording stopped with no toggle moves captured — the export will use the toggles as they stand.","err");
+}
 function playPadEventsAtStep(step,bar,t){
   if (!padRec.events.length || !padRec.playbackOn || padRec.recording) return;
   var cycleStep=((bar-1)%4)*16+step, sd=stepSeconds();
@@ -610,11 +723,59 @@ function planStep(step,bar,t){
     if (loopAudible(seq.previewLoop,true))
       playLoopStep(AC,master,seq.previewLoop,step,tt,sd,editFor(seq.previewLoop.id).vol);
   } else {
-    state.selected.forEach(function(id){
-      if (LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
-        playLoopStep(AC,trackGain,LOOP_BY_ID[id],step,tt,sd,editFor(id).vol);
-    });
+    var cycleStep=((bar-1)%4)*16+step;
+    if (sampleRec.playbackOn && sampleRec.events.length && !sampleRec.recording){
+      var snap=sampleSnapshotAt(cycleStep);
+      if (snap) snap.selected.forEach(function(id){
+        var loop=LOOP_BY_ID[id], e=loop&&snapshotAudible(snap,loop);
+        if (loop && e) playLoopStep(AC,trackGain,loop,step,tt,sd,e.vol);
+      });
+    } else {
+      state.selected.forEach(function(id){
+        if (LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
+          playLoopStep(AC,trackGain,LOOP_BY_ID[id],step,tt,sd,editFor(id).vol);
+      });
+    }
     playPadEventsAtStep(step,bar,tt);
+    /* capture sample-arrangement changes while recording a sample take */
+    if (sampleRec.pending && step===0){
+      sampleRec.pending=false; sampleRec.recording=true; sampleRec.events=[]; sampleRec.lastKey="";
+      sampleRec.startAbsStep=(bar-1)*16;
+      seq.uiTimers.push(setTimeout(function(){
+        setStatus("sampleTakeStatus","🔴 Recording sample take — add, remove, mute, solo or switch moods now; every change is captured in time.","ok");
+        $("recordSampleBtn").textContent="■ Stop sample recording";
+      },Math.max(0,(t-AC.currentTime)*1000)));
+    }
+    if (sampleRec.recording){
+      var snapNow=snapshotArrangement(), key=JSON.stringify(snapNow);
+      if (key!==sampleRec.lastKey){
+        sampleRec.lastKey=key;
+        var relS=(((bar-1)*16+step-sampleRec.startAbsStep)%64+64)%64;
+        sampleRec.events=sampleRec.events.filter(function(ev){ return ev.step!==relS; });
+        sampleRec.events.push({step:relS,snap:snapNow});
+        sampleRec.events.sort(function(a,b){ return a.step-b.step; });
+      }
+    }
+    /* capture final section toggles while recording the final take */
+    if (finalRec.pending && step===0){
+      finalRec.pending=false; finalRec.recording=true; finalRec.events=[]; finalRec.lastKey="";
+      finalRec.startAbsStep=(bar-1)*16;
+      seq.uiTimers.push(setTimeout(function(){
+        setStatus("finalStatus","🔴 Recording final take — toggle Samples / Beat Machine / Vocals ON and OFF live; every move is captured.","ok");
+        $("recordFinalBtn").textContent="■ Stop final recording";
+      },Math.max(0,(t-AC.currentTime)*1000)));
+    }
+    if (finalRec.recording){
+      var onNow={samples:state.finalOn.samples,beat:state.finalOn.beat,vocals:state.finalOn.vocals};
+      var fkey=JSON.stringify(onNow);
+      if (fkey!==finalRec.lastKey){
+        finalRec.lastKey=fkey;
+        var relF=(((bar-1)*16+step-finalRec.startAbsStep)%64+64)%64;
+        finalRec.events=finalRec.events.filter(function(ev){ return ev.step!==relF; });
+        finalRec.events.push({step:relF,on:onNow});
+        finalRec.events.sort(function(a,b){ return a.step-b.step; });
+      }
+    }
     if (padRec.pending && step===0){
       padRec.pending=false; padRec.recording=true; padRec.events=[];
       padRec.startAbsStep=(bar-1)*16;
@@ -673,6 +834,11 @@ function startTransport(mode,previewLoop){
 }
 function stopTransport(msg,keepMsg){
   if (padRec.recording || padRec.pending) finishPadRecording(true);
+  if (sampleRec.recording || sampleRec.pending) finishSampleRecording(true);
+  if (finalRec.recording || finalRec.pending) finishFinalRecording(true);
+  sectionSolo=null; finalActive=false; refreshGains();
+  $("playSampleBtn").textContent="▶ Play samples only";
+  $("playBeatOnlyBtn").textContent="▶ Play beat machine only";
   if (seq.timer){ clearInterval(seq.timer); seq.timer=null; }
   seq.uiTimers.forEach(clearTimeout); seq.uiTimers=[];
   seq.playing=false; seq.mode="track"; seq.previewLoop=null;
@@ -780,7 +946,7 @@ function renderControlPanel(){
   });
   editor.appendChild(rm);
 }
-function renderLayers(){ renderControlPanel(); }
+function renderLayers(){ renderControlPanel(); renderSampleTakeUI(); renderFinalUI(); }
 
 /* ---------- Loop library UI ---------- */
 function renderMoodTabs(){
@@ -973,17 +1139,12 @@ document.addEventListener("keydown",function(e){
 $("recordPadsBtn").addEventListener("click",function(){
   if (padRec.recording || padRec.pending){ finishPadRecording(false); return; }
   if (!ensureAudio()){ setStatus("padStatus","Audio is not available in this browser, so pads cannot record here.","err"); return; }
-  var anyLoop=state.selected.length>0;
-  if (!anyLoop){
-    setStatus("padStatus","Choose at least one sample in the Beat Sampler first — pad recording loops in time with your track.","err");
-    toast("Choose a sample first, then record pads.");
-    return;
-  }
+  /* Beat Machine works alone — no samples required; tempo/transport still run. */
   $("recordPadsBtn").textContent="■ Stop pad recording";
   if (!seq.playing || seq.mode!=="track"){
     if (startTransport("track")){
       padRec.pending=true;
-      setStatus("padStatus","🎬 Count-in — track starting, pad recording begins on the next bar. Get your fingers ready…","ok");
+      setStatus("padStatus","🎬 Count-in — "+(state.selected.length?"track starting over your samples":"beat machine running on its own, no samples needed")+", pad recording begins on the next bar. Get your fingers ready…","ok");
       setStatus("transportStatus","Playing at "+state.bpm+" BPM — recording your pad performance.");
     } else { renderPadRecUI(); }
   } else {
@@ -1008,14 +1169,9 @@ $("clearPadsBtn").addEventListener("click",function(){
 /* ---------- Transport controls ---------- */
 $("playBtn").addEventListener("click",function(){
   if (seq.playing){ stopTransport("Stopped. Your track setup is kept — press Play to hear it again."); return; }
-  var anyLoop=state.selected.length>0;
-  if (!anyLoop){
-    setStatus("transportStatus","No samples chosen yet — pick up to 5 in the Beat Sampler (section 1), then press Play.","err");
-    toast("Choose a sample first.");
-    return;
-  }
   if (startTransport("track")){
-    setStatus("transportStatus","Playing at "+state.bpm+" BPM. Swap samples, play the beat machine, or record your voice over it.","ok");
+    finalActive=true; refreshGains(); renderFinalUI();
+    setStatus("transportStatus","Playing at "+state.bpm+" BPM"+(state.selected.length?"":" — beat machine tempo running on its own; add samples any time")+". Toggle sections ON/OFF live, swap samples, or play the pads over it.","ok");
   }
 });
 $("bpmSlider").addEventListener("input",function(){
@@ -1027,7 +1183,7 @@ var voiceBuffer=null, voiceName="", mediaRecorder=null, recChunks=[], recStream=
 function fmtDur(s){ return s<60 ? s.toFixed(1)+"s" : Math.floor(s/60)+"m "+Math.round(s%60)+"s"; }
 function renderVoiceInfo(){
   var host=$("voiceInfo");
-  if (!voiceBuffer){ host.innerHTML=""; $("playMixBtn").disabled=true; return; }
+  if (!voiceBuffer){ host.innerHTML=""; $("playVoiceOnlyBtn").disabled=true; $("clearVoiceBtn").disabled=true; return; }
   host.innerHTML="";
   var row=document.createElement("div"); row.className="layerrow";
   row.style.gridTemplateColumns="1fr auto";
@@ -1043,7 +1199,8 @@ function renderVoiceInfo(){
     setStatus("voiceStatus","Voice clip removed. Record or upload a new one any time.");
   });
   row.appendChild(info); row.appendChild(rm); host.appendChild(row);
-  $("playMixBtn").disabled=false;
+  $("playVoiceOnlyBtn").disabled=false; $("clearVoiceBtn").disabled=false;
+  renderFinalUI();
 }
 function setVoiceBuffer(buf,name){
   voiceBuffer=buf; voiceName=name;
@@ -1373,7 +1530,7 @@ $("voiceFile").addEventListener("change",function(){
 $("voiceVol").addEventListener("input",function(){
   state.voiceVol=this.value/100;
   $("voiceVolVal").textContent=this.value+"%";
-  if (AC && voiceGain) voiceGain.gain.value=state.voiceVol;
+  refreshGains();
 });
 function syncRobotBtn(){
   $("robotVoiceBtn").textContent = state.voiceMod==="robot"
@@ -1418,22 +1575,29 @@ $("autotuneOffBtn").addEventListener("click",function(){
 });
 $("playMixBtn").addEventListener("click",function(){
   if (mixPlaying){ stopVoiceSource(); stopTransport("Mix stopped."); return; }
-  if (!voiceBuffer){ setStatus("voiceStatus","Record or upload a voice clip first, then play the mix.","err"); return; }
+  if (!state.selected.length && !voiceBuffer && !padRec.events.length && !sampleRec.events.length){
+    setStatus("finalStatus","Nothing loaded into the final mix yet — choose samples, record pads, or record vocals first.","err");
+    toast("Load a section first.");
+    return;
+  }
   if (!ensureAudio()) return;
   stopTransport(null,true);
-  var anyLoop=state.selected.length>0;
-  if (anyLoop) startTransport("track");
-  voiceSource=AC.createBufferSource(); voiceSource.buffer=effVoiceBuffer();
-  voiceSource.onended=function(){
-    stopVoiceSource();
-    stopTransport("Mix finished — export it below to keep it.");
-    setStatus("voiceStatus","Mix finished. Like it? Create the WAV export below.","ok");
-  };
-  connectVoice(AC,voiceSource,voiceGain);
-  voiceSource.start(AC.currentTime+0.08);
+  startTransport("track");
+  finalActive=true; refreshGains(); renderFinalUI();
   mixPlaying=true;
   $("playMixBtn").textContent="■ Stop mix";
-  setStatus("voiceStatus","Playing your voice over the track"+(state.voiceMod!=="none"?" with the "+VOICE_MODS[state.voiceMod].label+" mod":"")+"…","ok");
+  if (voiceBuffer){
+    voiceSource=AC.createBufferSource(); voiceSource.buffer=effVoiceBuffer();
+    voiceSource.onended=function(){
+      if (!mixPlaying) return;
+      stopVoiceSource();
+      stopTransport("Mix finished — export it below to keep it.");
+      setStatus("voiceStatus","Mix finished. Like it? Create the WAV export below.","ok");
+    };
+    connectVoice(AC,voiceSource,voiceGain);
+    voiceSource.start(AC.currentTime+0.08);
+  }
+  setStatus("finalStatus","▶ Final preview playing — toggle Samples / Beat Machine / Vocals ON and OFF live to edit the mix as it plays.","ok");
 });
 
 /* ---------- Export WAV (offline render) ---------- */
@@ -1460,10 +1624,12 @@ function encodeWav(buffer){
 }
 $("exportBars").addEventListener("change",function(){ state.exportBars=parseInt(this.value,10); });
 $("exportBtn").addEventListener("click",function(){
-  var anyLoop=state.selected.length>0;
-  if (!anyLoop && !voiceBuffer && !(padRec.events.length&&padRec.playbackOn)){
-    setStatus("exportStatus","Nothing to export yet — choose a sample in the Beat Sampler or record a voice clip first.","err");
-    toast("Choose a sample or record a voice clip first.");
+  var hasSamples=state.finalOn.samples && (state.selected.length || (sampleRec.events.length&&sampleRec.playbackOn));
+  var hasBeat=state.finalOn.beat && padRec.events.length && padRec.playbackOn;
+  var hasVocals=state.finalOn.vocals && !!voiceBuffer;
+  if (!hasSamples && !hasBeat && !hasVocals && !finalRec.events.length){
+    setStatus("exportStatus","Nothing included to export — load a section and switch it ON above (Samples, Beat Machine, Vocals).","err");
+    toast("Nothing included in the final take.");
     return;
   }
   var OfflineCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -1473,13 +1639,13 @@ $("exportBtn").addEventListener("click",function(){
   }
   var bars=state.exportBars, sd=stepSeconds();
   var dur=bars*16*sd;
-  if (voiceBuffer) dur=Math.max(dur,voicePlayDuration()+0.3);
+  if (voiceBuffer && (state.finalOn.vocals||finalRec.events.length)) dur=Math.max(dur,voicePlayDuration()+0.3);
   if (dur>180){
     setStatus("exportStatus","That mix would run over 3 minutes ("+fmtDur(dur)+"), which is too long to render here. Shorten the voice clip or pick fewer bars.","err");
     return;
   }
   var btn=$("exportBtn"); btn.disabled=true; btn.textContent="Rendering your mix…";
-  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+")"+(voiceBuffer?" with your voice":"")+(padRec.events.length&&padRec.playbackOn?" and your recorded pads":"")+"…");
+  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+") — sections: "+[hasSamples?"Samples":null,hasBeat?"Beat Machine":null,hasVocals?"Vocals":null].filter(Boolean).join(" + ")+(finalRec.events.length?" with your recorded toggle moves":"")+"…");
   $("exportFallback").innerHTML="";
   var rate=44100;
   var ctx=new OfflineCtx(2,Math.ceil(rate*dur),rate);
@@ -1488,28 +1654,42 @@ $("exportBtn").addEventListener("click",function(){
   comp.connect(ctx.destination);
   var out=ctx.createGain(); out.gain.value=0.9; out.connect(softClipper(ctx)).connect(comp);
   var swing=currentSwing();
-  state.selected.forEach(function(id){
-    var loop=LOOP_BY_ID[id];
-    if (!loop || !loopAudible(loop)) return;
-    var totalSteps=Math.ceil(dur/sd);
-    for (var s=0;s<totalSteps;s++){
-      var t=s*sd+((s%2===1)?swing*sd:0);
-      if (t>=dur) break;
-      playLoopStep(ctx,out,loop,s%16,t,sd,editFor(loop.id).vol);
+  var totalSteps=Math.ceil(dur/sd);
+  for (var s=0;s<totalSteps;s++){
+    var t=s*sd+((s%2===1)?swing*sd:0);
+    if (t>=dur) break;
+    if (!finalOnAt(s).samples) continue;
+    if (sampleRec.playbackOn && sampleRec.events.length){
+      var snap=sampleSnapshotAt(s%64);
+      if (snap) snap.selected.forEach(function(id){
+        var loop=LOOP_BY_ID[id], e=loop&&snapshotAudible(snap,loop);
+        if (loop && e) playLoopStep(ctx,out,loop,s%16,t,sd,e.vol);
+      });
+    } else {
+      state.selected.forEach(function(id){
+        if (LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
+          playLoopStep(ctx,out,LOOP_BY_ID[id],s%16,t,sd,editFor(id).vol);
+      });
     }
-  });
+  }
   if (padRec.events.length && padRec.playbackOn){
     var pg=ctx.createGain(); pg.gain.value=0.9; pg.connect(out);
     var cycleDur=64*sd;
     for (var cyc=0;cyc*cycleDur<dur;cyc++){
       padRec.events.forEach(function(ev){
         var t=cyc*cycleDur+ev.step*sd;
-        if (t<dur) PADS[ev.pad].play(ctx,pg,t);
+        if (t<dur && finalOnAt(cyc*64+Math.floor(ev.step)).beat) PADS[ev.pad].play(ctx,pg,t);
       });
     }
   }
-  if (voiceBuffer){
-    var vg=ctx.createGain(); vg.gain.value=state.voiceVol; vg.connect(out);
+  if (voiceBuffer && (state.finalOn.vocals || finalRec.events.length)){
+    var vg=ctx.createGain(); vg.connect(out);
+    /* vocals toggle timeline: gain follows recorded moves, else the switch */
+    var vSteps=Math.ceil(dur/sd), lastV=null;
+    for (var vs2=0;vs2<=vSteps;vs2++){
+      var vOn=finalOnAt(vs2).vocals?state.voiceVol:0;
+      if (vOn!==lastV){ vg.gain.setValueAtTime(vOn,Math.min(dur,vs2*sd)); lastV=vOn; }
+    }
     var vs=ctx.createBufferSource(); vs.buffer=effVoiceBuffer();
     connectVoice(ctx,vs,vg);
     vs.start(0);
@@ -1552,7 +1732,9 @@ $("savePresetBtn").addEventListener("click",function(){
     exportBars:state.exportBars,moodOn:state.moodOn,loopEdits:state.loopEdits,
     selected:state.selected.slice(),activeSampleId:state.activeSampleId,
     voiceMod:state.voiceMod,voiceModParams:state.voiceModParams,autotune:state.autotune,
-    padEvents:padRec.events,padPlaybackOn:padRec.playbackOn};
+    padEvents:padRec.events,padPlaybackOn:padRec.playbackOn,
+    finalOn:state.finalOn,sampleEvents:sampleRec.events,samplePlaybackOn:sampleRec.playbackOn,
+    finalEvents:finalRec.events};
   downloadBlob(new Blob([JSON.stringify(preset,null,2)],{type:"application/json"}),"manbot-music-track.json");
   setStatus("presetStatus","Track preset saved as manbot-music-track.json — chosen samples, tempo, controls and voice mod. Your voice clip is not inside the file.","ok");
 });
@@ -1603,7 +1785,7 @@ $("loadPresetFile").addEventListener("change",function(){
       state.voiceVol=Math.max(0,Math.min(1,p.voiceVol));
       $("voiceVol").value=Math.round(state.voiceVol*100);
       $("voiceVolVal").textContent=Math.round(state.voiceVol*100)+"%";
-      if (AC && voiceGain) voiceGain.gain.value=state.voiceVol;
+      refreshGains();
     }
     if ([2,4,8,16].indexOf(p.exportBars)>=0){
       state.exportBars=p.exportBars; $("exportBars").value=String(p.exportBars);
@@ -1656,13 +1838,128 @@ $("loadPresetFile").addEventListener("change",function(){
       padRec.playbackOn=p.padPlaybackOn!==false;
       renderPadRecUI();
     }
+    if (p.finalOn) ["samples","beat","vocals"].forEach(function(k){
+      if (typeof p.finalOn[k]==="boolean") state.finalOn[k]=p.finalOn[k];
+    });
+    if (Array.isArray(p.sampleEvents)){
+      sampleRec.events=p.sampleEvents.filter(function(ev){
+        return ev && typeof ev.step==="number" && ev.snap && Array.isArray(ev.snap.selected);
+      });
+      sampleRec.playbackOn=p.samplePlaybackOn!==false;
+    }
+    if (Array.isArray(p.finalEvents)){
+      finalRec.events=p.finalEvents.filter(function(ev){
+        return ev && typeof ev.step==="number" && ev.on;
+      });
+    }
     renderMoodToggles(); renderLayers(); renderLibrary();
+    renderSampleTakeUI(); renderFinalUI();
     setStatus("presetStatus","Preset loaded from “"+file.name+"” — "+state.selected.length+" sample"+(state.selected.length===1?"":"s")+" chosen at "+state.bpm+" BPM."+
       (bad.length?" Note: "+bad.join(", ")+" named a sample this studio does not have, so it was skipped.":" Press Play to hear it."),
       bad.length?"err":"ok");
   }).catch(function(){
     setStatus("presetStatus","Could not read “"+file.name+"” — your current track was left untouched.","err");
   });
+});
+
+/* ---------- Per-section record / playback + final toggles ---------- */
+$("recordSampleBtn").addEventListener("click",function(){
+  if (sampleRec.recording || sampleRec.pending){ finishSampleRecording(false); return; }
+  if (!ensureAudio()){ setStatus("sampleTakeStatus","Audio is not available in this browser, so the sample take cannot record here.","err"); return; }
+  $("recordSampleBtn").textContent="■ Stop sample recording";
+  if (!seq.playing || seq.mode!=="track"){
+    if (startTransport("track")){
+      sampleRec.pending=true;
+      setStatus("sampleTakeStatus","🎬 Count-in — sample recording begins on the next bar. Add, mute or switch samples live…","ok");
+    } else renderSampleTakeUI();
+  } else {
+    sampleRec.pending=true;
+    setStatus("sampleTakeStatus","🎬 Count-in — sample recording starts on the next bar.","ok");
+  }
+});
+$("playSampleBtn").addEventListener("click",function(){
+  if (seq.playing && sectionSolo==="samples"){ stopTransport("Samples-only playback stopped."); return; }
+  if (!sampleRec.events.length && !state.selected.length){
+    setStatus("sampleTakeStatus","No samples yet — the Beat Sampler starts empty. Add up to 5 samples or record a sample take first.","err");
+    return;
+  }
+  if (startTransport("track")){
+    sectionSolo="samples"; finalActive=false; refreshGains();
+    $("playSampleBtn").textContent="■ Stop samples only";
+    setStatus("sampleTakeStatus","▶ Playing samples only"+(sampleRec.events.length?" — your recorded sample take, looping over 4 bars.":" — your chosen samples, no beat machine, no vocals."),"ok");
+  }
+});
+$("clearSampleBtn").addEventListener("click",function(){
+  sampleRec.events=[]; sampleRec.recording=false; sampleRec.pending=false;
+  renderSampleTakeUI(); renderFinalUI();
+  setStatus("sampleTakeStatus","Sample take cleared. Your chosen samples are untouched — record a fresh take any time.");
+});
+$("playBeatOnlyBtn").addEventListener("click",function(){
+  if (seq.playing && sectionSolo==="beat"){ stopTransport("Beat-machine-only playback stopped."); return; }
+  if (startTransport("track")){
+    sectionSolo="beat"; finalActive=false; refreshGains();
+    $("playBeatOnlyBtn").textContent="■ Stop beat machine only";
+    setStatus("padStatus","▶ Beat machine only at "+state.bpm+" BPM — "+(padRec.events.length?"your recorded hits looping; tap pads live on top.":"tap the pads live, or Record pads to capture a performance. No samples needed."),"ok");
+  }
+});
+var voiceOnlyPlaying=false;
+$("playVoiceOnlyBtn").addEventListener("click",function(){
+  if (voiceOnlyPlaying){ stopVoiceSource(); voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
+    $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+    setStatus("voiceStatus","Vocals-only playback stopped."); return; }
+  if (!voiceBuffer){ setStatus("voiceStatus","Record or upload a voice clip first, then play vocals only.","err"); return; }
+  if (!ensureAudio()) return;
+  stopTransport(null,true);
+  sectionSolo="vocals"; finalActive=false; refreshGains();
+  voiceSource=AC.createBufferSource(); voiceSource.buffer=effVoiceBuffer();
+  voiceSource.onended=function(){ voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
+    $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+    setStatus("voiceStatus","Vocals finished — hear them in the final mix in section 4.","ok"); };
+  connectVoice(AC,voiceSource,voiceGain);
+  voiceSource.start(AC.currentTime+0.05);
+  voiceOnlyPlaying=true;
+  $("playVoiceOnlyBtn").textContent="■ Stop vocals only";
+  setStatus("voiceStatus","▶ Playing vocals only"+(state.voiceMod!=="none"?" with the "+VOICE_MODS[state.voiceMod].label+" mod":"")+" — no samples, no beat machine.","ok");
+});
+$("clearVoiceBtn").addEventListener("click",function(){
+  stopVoiceSource(); voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
+  voiceBuffer=null; voiceName=""; autotunedBuffer=null; state.autotune.enabled=false;
+  $("autotuneOffBtn").disabled=true;
+  $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+  renderVoiceInfo(); renderFinalUI();
+  setStatus("voiceStatus","Vocals cleared. Record or upload a fresh take any time.");
+});
+[["finalToggleSamples","samples","Samples"],["finalToggleBeat","beat","Beat Machine"],["finalToggleVocals","vocals","Vocals"]]
+.forEach(function(cfg){
+  $(cfg[0]).addEventListener("click",function(){
+    state.finalOn[cfg[1]]=!state.finalOn[cfg[1]];
+    refreshGains(); renderFinalUI();
+    setStatus("finalStatus",cfg[2]+" "+(state.finalOn[cfg[1]]?"ON — back in the final mix.":"OFF — dropped from the final mix.")+
+      (finalRec.recording?" (captured in your final take)":finalActive?" (live in the preview)":""),"ok");
+  });
+});
+$("recordFinalBtn").addEventListener("click",function(){
+  if (finalRec.recording || finalRec.pending){ finishFinalRecording(false); return; }
+  if (!ensureAudio()){ setStatus("finalStatus","Audio is not available in this browser, so the final take cannot record here.","err"); return; }
+  $("recordFinalBtn").textContent="■ Stop final recording";
+  if (!seq.playing || seq.mode!=="track"){
+    if (startTransport("track")){
+      finalActive=true; refreshGains();
+      finalRec.pending=true;
+      setStatus("finalStatus","🎬 Count-in — final recording begins on the next bar. Toggle sections live…","ok");
+    } else { $("recordFinalBtn").textContent="● Record final take"; }
+  } else {
+    finalActive=true; refreshGains();
+    finalRec.pending=true;
+    setStatus("finalStatus","🎬 Count-in — final recording starts on the next bar. Toggle sections live…","ok");
+  }
+  renderFinalUI();
+});
+$("clearFinalBtn").addEventListener("click",function(){
+  finalRec.events=[]; finalRec.recording=false; finalRec.pending=false;
+  $("recordFinalBtn").textContent="● Record final take";
+  renderFinalUI();
+  setStatus("finalStatus","Final take cleared — export will use the section toggles as they stand.");
 });
 
 /* ---------- Init ---------- */
@@ -1675,6 +1972,8 @@ renderPadRecUI();
 renderVoiceInfo();
 renderVoiceModSliders();
 syncRobotBtn();
+renderSampleTakeUI();
+renderFinalUI();
 </script>
 </body>
 </html>
