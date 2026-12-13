@@ -160,6 +160,9 @@
     <div class="controlpanel" id="controlPanel">
       <h3>🎚️ Control Panel — your chosen samples</h3>
       <p class="hint" style="margin-bottom:0">Tap <strong>one</strong> chosen sample to open its controls — volume, pitch, on/off, mute and solo apply to that sample only. No tap needed if you like them as-is.</p>
+      <label for="cpBpmSlider">Tempo — <span class="bpmval" id="cpBpmVal">132</span> BPM</label>
+      <input type="range" id="cpBpmSlider" min="60" max="160" step="1" value="132">
+      <p class="hint" style="margin:4px 0 0">One shared tempo for the whole studio — this slider and the one in section 4 always stay in sync.</p>
       <div class="chosenchips" id="chosenList"></div>
       <div class="sampleeditor" id="sampleEditor"></div>
     </div>
@@ -170,6 +173,12 @@
       <button class="ghostbtn" id="playSampleBtn" type="button" style="margin-top:0" disabled>▶ Play samples only</button>
     </div>
     <button class="ghostbtn" id="clearSampleBtn" type="button" disabled>🗑 Clear sample take</button>
+    <div class="row" style="margin-top:12px">
+      <button class="bigbtn" id="previewSamplesBtn" type="button" disabled>▶ Preview samples</button>
+      <button class="bigbtn lime" id="acceptSamplesBtn" type="button">✓ Accept samples into final</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0"><strong>Preview</strong> hears your chosen samples / sample take on their own before you use them. Nothing loads into section 4 until you tap <strong>Accept</strong> — change anything after accepting and you will need to accept again.</p>
+    <p class="statusline" id="acceptSamplesStatus" role="status">Samples are not loaded into section 4 yet — preview them, then tap Accept.</p>
     <p class="statusline" id="sampleTakeStatus" role="status">No sample take yet — choose samples (or start empty and add them live), then record.</p>
   </div>
 
@@ -183,6 +192,12 @@
     </div>
     <button class="ghostbtn" id="playBeatOnlyBtn" type="button">▶ Play beat machine only</button>
     <button class="ghostbtn" id="clearPadsBtn" type="button" disabled>🗑 Clear recorded pads</button>
+    <div class="row" style="margin-top:12px">
+      <button class="bigbtn" id="previewBeatBtn" type="button">▶ Preview beat machine</button>
+      <button class="bigbtn lime" id="acceptBeatBtn" type="button">✓ Accept beat machine into final</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0"><strong>Preview</strong> hears the beat machine on its own (your recorded hits looping, pads live on top) before you use it. Nothing loads into section 4 until you tap <strong>Accept</strong> — record or change hits after accepting and you will need to accept again.</p>
+    <p class="statusline" id="acceptBeatStatus" role="status">Beat machine is not loaded into section 4 yet — record pads, preview them, then tap Accept.</p>
     <p class="statusline" id="padStatus" role="status"></p>
   </div>
 
@@ -199,7 +214,7 @@
     <input type="file" id="voiceFile" accept="audio/*">
     <div id="voiceInfo"></div>
     <button class="bigbtn" id="robotVoiceBtn" type="button" style="margin-top:14px">🤖 Robot voice — tap to turn it on</button>
-    <p class="hint" style="margin:8px 0 0">Want the classic robot voice? Tap the button, shape it with the robot sliders, then hear it with Play mix in section 4.</p>
+    <p class="hint" style="margin:8px 0 0">Want the classic robot voice? Tap the button, shape it with the robot sliders, then hear it with Preview vocals below.</p>
     <label for="voiceMod">Voice mod — effect on your recorded voice</label>
     <select id="voiceMod">
       <option value="none" selected>None — my real voice</option>
@@ -210,12 +225,12 @@
       <option value="reverb">⛪ Reverb (big room)</option>
     </select>
     <div class="modsliders" id="voiceModSliders"></div>
-    <p class="hint" id="voiceModHint" style="margin:6px 0 0">Pick a mod, shape it with the sliders, then press Play mix in section 4 to hear it. The mod is baked into your WAV export. Chipmunk and Deep also change the speed and length of the clip — that is how the pitch trick works on a device.</p>
+    <p class="hint" id="voiceModHint" style="margin:6px 0 0">Pick a mod, shape it with the sliders, then press Preview vocals below to hear it. The mod is baked into your WAV export. Chipmunk and Deep also change the speed and length of the clip — that is how the pitch trick works on a device.</p>
     <label for="voiceVol">Voice volume — <span id="voiceVolVal">90%</span></label>
     <input type="range" id="voiceVol" min="0" max="100" step="1" value="90">
     <div class="controlpanel" style="margin-top:16px">
       <h3>🎯 Auto-tune</h3>
-      <p class="hint" style="margin-bottom:0">Real pitch correction, done honestly: tap Apply and the studio analyzes your recorded voice <strong>offline on your device</strong> and snaps sung notes toward the key you pick. It works best on a single voice singing one note at a time — it is not magic on talking, harmonies or noisy clips, and it takes a few seconds to render. The corrected voice is what Play mix and the export use. Your original recording is kept, so you can turn it off any time.</p>
+      <p class="hint" style="margin-bottom:0">Real pitch correction, done honestly: tap Apply and the studio analyzes your recorded voice <strong>offline on your device</strong> and snaps sung notes toward the key you pick. It works best on a single voice singing one note at a time — it is not magic on talking, harmonies or noisy clips, and it takes a few seconds to render. The corrected voice is what Preview vocals and, once accepted, the export use. Your original recording is kept, so you can turn it off any time.</p>
       <div class="row">
         <div>
           <label for="autotuneKey">Key</label>
@@ -244,12 +259,18 @@
       </div>
       <p class="statusline" id="autotuneStatus" role="status">Auto-tune is off — record or upload a voice clip, pick a key, then tap Apply.</p>
     </div>
+    <div class="row" style="margin-top:12px">
+      <button class="bigbtn" id="previewVocalsBtn" type="button" disabled>▶ Preview vocals</button>
+      <button class="bigbtn lime" id="acceptVocalsBtn" type="button">✓ Accept vocals into final</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0"><strong>Preview</strong> hears your vocal on its own, with its mod and auto-tune, before you use it. Nothing loads into section 4 until you tap <strong>Accept</strong> — change the clip, mod or auto-tune after accepting and you will need to accept again.</p>
+    <p class="statusline" id="acceptVocalsStatus" role="status">Vocals are not loaded into section 4 yet — record, preview, then tap Accept.</p>
     <p class="statusline" id="voiceStatus" role="status">No voice clip yet — record one or upload one.</p>
   </div>
 
   <div class="panel">
     <h2>💿 4. Preview and Create</h2>
-    <p class="hint">Everything loads in here — samples, beat machine and vocals. Switch each section <strong>ON or OFF</strong> below, even live while the final take records, then create the finished WAV. Preview your track, set the tempo, hear the full mix with your voice, then create the finished WAV. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
+    <p class="hint">Only <strong>accepted</strong> sections load in here — preview each section above and tap its <strong>Accept</strong> button first. Loaded sections can be switched <strong>ON or OFF</strong> below, even live while the final take records. Change a section after accepting and it unloads until you accept it again. If your voice clip runs longer than the bars you pick, the export stretches to fit your whole voice.</p>
     <div class="transport">
       <div>
         <button class="bigbtn lime" id="playBtn" type="button">▶ Play track</button>
@@ -265,12 +286,13 @@
       </div>
     </div>
     <p class="statusline" id="transportStatus" role="status">Ready — the Beat Sampler starts empty. Choose samples, play the beat machine alone, or record vocals, then press Play. Sound on!</p>
-    <label>Final mix sections — toggle live, even during recording</label>
+    <label>Final mix sections — only accepted sections load; toggle loaded sections live, even during recording</label>
     <div class="row">
       <button class="ghostbtn" id="finalToggleSamples" type="button" style="margin-top:0" aria-pressed="true">🎧 Samples: ON</button>
       <button class="ghostbtn" id="finalToggleBeat" type="button" style="margin-top:0" aria-pressed="true">🥁 Beat Machine: ON</button>
       <button class="ghostbtn" id="finalToggleVocals" type="button" style="margin-top:0" aria-pressed="true">🎤 Vocals: ON</button>
     </div>
+    <p class="statusline" id="finalLoaded" role="status"></p>
     <p class="statusline" id="finalIncluded" role="status"></p>
     <div class="row">
       <button class="bigbtn" id="recordFinalBtn" type="button">● Record final take</button>
@@ -307,7 +329,8 @@
     <details><summary>The microphone did not work — why?</summary><p>Your browser asks permission the first time you tap Record — tap Allow. If you tapped Block by mistake, open your browser's site settings for this page, allow the microphone, then try again. You can also upload a voice clip instead.</p></details>
     <details><summary>How do I get my sampler pad hits into the export?</summary><p>Tap Record pads and play your hits over the 4-bar loop. Your performance then plays back in time with the track and is baked into the WAV export. Turn pad playback off if you want to hear the track without it, or clear it and record a fresh take.</p></details>
     <details><summary>What do the voice mods do?</summary><p>The big 🤖 Robot voice button in the Voice Recorder turns on a classic ring-modulated robot effect with intensity, pitch and edge sliders. Echo and Reverb dress your voice up without changing its timing. Chipmunk and Deep shift the pitch by playing the clip faster or slower, so the length changes too. Every mod is baked into the export, and None always gives you your real voice back.</p></details>
-    <details><summary>How does auto-tune work here?</summary><p>Tap Apply in the Voice Recorder and the studio analyzes your recording on your device, then snaps sung notes toward the key and scale you picked, by the strength you set. It renders offline in a few seconds rather than live, works best on a single voice singing held notes, and your original recording is kept so you can switch it off. The corrected voice is what Play mix and the export use.</p></details>
+    <details><summary>How does auto-tune work here?</summary><p>Tap Apply in the Voice Recorder and the studio analyzes your recording on your device, then snaps sung notes toward the key and scale you picked, by the strength you set. It renders offline in a few seconds rather than live, works best on a single voice singing held notes, and your original recording is kept so you can switch it off. The corrected voice is what Preview vocals and, once accepted, the export use.</p></details>
+    <details><summary>How do Preview and Accept work?</summary><p>Each section has a Preview button so you can hear that section on its own before you use it. Nothing loads into Preview and Create until you tap that section's Accept button. If you change a section after accepting it, it unloads and asks you to preview and accept again — so the final mix and export only ever contain versions you approved.</p></details>
     <details><summary>What does it cost?</summary><p>$9.99/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Promo codes apply to the Top Tier Bundle and All Access.</p></details>
   </div>
 
@@ -456,6 +479,90 @@ var state = {
   }
 };
 var MAX_SAMPLES=5;
+/* Accept gating: a section loads into Preview and Create only after Accept,
+   and only while its content still matches what was accepted. Any change
+   after accepting makes the fingerprint differ -> not loaded, re-accept. */
+var acceptedPrint={samples:null,beat:null,vocals:null};
+var voiceVersion=0;
+function sectionHasContent(key){
+  if (key==="samples") return state.selected.length>0 || (sampleRec.events.length>0 && sampleRec.playbackOn);
+  if (key==="beat") return padRec.events.length>0 && padRec.playbackOn;
+  if (key==="vocals") return !!voiceBuffer;
+  return false;
+}
+function sectionFingerprint(key){
+  if (key==="samples") return JSON.stringify({sel:state.selected,moodOn:state.moodOn,
+    edits:state.loopEdits,take:sampleRec.events,takeOn:sampleRec.playbackOn});
+  if (key==="beat") return JSON.stringify({events:padRec.events,on:padRec.playbackOn});
+  if (key==="vocals") return JSON.stringify({v:voiceVersion,name:voiceName,
+    dur:voiceBuffer?Math.round(voiceBuffer.duration*1000):0,mod:state.voiceMod,
+    params:state.voiceModParams,vol:state.voiceVol,
+    tune:state.autotune.enabled?autotuneInfo:"off"});
+  return "";
+}
+function sectionLoaded(key){
+  return acceptedPrint[key]!==null && sectionHasContent(key) &&
+         acceptedPrint[key]===sectionFingerprint(key);
+}
+function sectionDirty(key){ /* was accepted, then changed */
+  return acceptedPrint[key]!==null && !sectionLoaded(key);
+}
+var SECTION_META={
+  samples:{label:"Samples",acceptBtn:"acceptSamplesBtn",acceptStatus:"acceptSamplesStatus",
+    empty:"Choose at least one sample (or record a sample take) first — there is nothing to accept yet.",
+    notLoaded:"Samples are not loaded into section 4 yet — preview them, then tap Accept.",
+    dirty:"Samples changed since you accepted — they are unloaded from section 4. Preview, then tap Accept again to load the new version."},
+  beat:{label:"Beat Machine",acceptBtn:"acceptBeatBtn",acceptStatus:"acceptBeatStatus",
+    empty:"Record some pad hits first (with pad playback on) — there is no beat take to accept yet. Preview still lets you hear the pads live.",
+    notLoaded:"Beat machine is not loaded into section 4 yet — record pads, preview them, then tap Accept.",
+    dirty:"Beat machine changed since you accepted — it is unloaded from section 4. Preview, then tap Accept again to load the new take."},
+  vocals:{label:"Vocals",acceptBtn:"acceptVocalsBtn",acceptStatus:"acceptVocalsStatus",
+    empty:"Record or upload a voice clip first — there are no vocals to accept yet.",
+    notLoaded:"Vocals are not loaded into section 4 yet — record, preview, then tap Accept.",
+    dirty:"Vocals changed since you accepted — they are unloaded from section 4. Preview, then tap Accept again to load the new version."}
+};
+function updateAcceptButtons(){
+  ["samples","beat","vocals"].forEach(function(key){
+    var meta=SECTION_META[key], btn=$(meta.acceptBtn);
+    if (!btn) return;
+    if (sectionLoaded(key)){
+      btn.textContent="✓ "+meta.label+" accepted — loaded in section 4";
+      btn.disabled=true;
+      setStatus(meta.acceptStatus,"✅ "+meta.label+" accepted and loaded into Preview and Create. Change anything here and you will need to accept again.","ok");
+    } else if (sectionDirty(key)){
+      btn.textContent="↻ Re-accept "+meta.label.toLowerCase()+" into final";
+      btn.disabled=false;
+      setStatus(meta.acceptStatus,meta.dirty,"err");
+    } else {
+      btn.textContent="✓ Accept "+meta.label.toLowerCase()+" into final";
+      btn.disabled=false;
+      setStatus(meta.acceptStatus,meta.notLoaded);
+    }
+  });
+  var ps=$("previewSamplesBtn"); if (ps) ps.disabled=!sectionHasContent("samples") && sectionSolo!=="samples";
+  var pv=$("previewVocalsBtn"); if (pv) pv.disabled=!voiceBuffer && !voiceOnlyPlaying;
+}
+function acceptSection(key){
+  var meta=SECTION_META[key];
+  if (!sectionHasContent(key)){
+    setStatus(meta.acceptStatus,meta.empty,"err");
+    toast("Nothing to accept yet.");
+    return false;
+  }
+  acceptedPrint[key]=sectionFingerprint(key);
+  renderFinalUI();
+  toast(meta.label+" accepted — loaded into section 4.");
+  return true;
+}
+function anySectionLoaded(){ return sectionLoaded("samples")||sectionLoaded("beat")||sectionLoaded("vocals"); }
+function setTempo(bpm){
+  state.bpm=Math.max(60,Math.min(160,Math.round(bpm)||132));
+  [["bpmSlider","bpmVal"],["cpBpmSlider","cpBpmVal"]].forEach(function(ids){
+    var sl=$(ids[0]), val=$(ids[1]);
+    if (sl) sl.value=state.bpm;
+    if (val) val.textContent=state.bpm;
+  });
+}
 /* Per-beat editing state, created on first touch so defaults stay clean */
 function editFor(id){
   if (!state.loopEdits[id]) state.loopEdits[id]={vol:1,mute:false,solo:false,transpose:0,on:true};
@@ -639,17 +746,25 @@ function sampleSnapshotAt(cycleStep){
   return snap;
 }
 function finalOnAt(absStep){
-  if (!finalRec.events.length) return state.finalOn;
-  var cycle=((absStep%64)+64)%64, on=null;
-  finalRec.events.forEach(function(ev){ if (ev.step<=cycle) on=ev.on; });
-  if (!on) on=finalRec.events[finalRec.events.length-1].on;
-  return on;
+  var on;
+  if (!finalRec.events.length) on=state.finalOn;
+  else {
+    var cycle=((absStep%64)+64)%64; on=null;
+    finalRec.events.forEach(function(ev){ if (ev.step<=cycle) on=ev.on; });
+    if (!on) on=finalRec.events[finalRec.events.length-1].on;
+  }
+  /* Only accepted (loaded) sections ever sound in the final mix/export. */
+  return {samples:!!on.samples&&sectionLoaded("samples"),
+          beat:!!on.beat&&sectionLoaded("beat"),
+          vocals:!!on.vocals&&sectionLoaded("vocals")};
 }
 function refreshGains(){
   if (!AC) return;
   var on={samples:true,beat:true,vocals:true};
   if (sectionSolo){ on={samples:sectionSolo==="samples",beat:sectionSolo==="beat",vocals:sectionSolo==="vocals"}; }
-  else if (finalActive){ on=state.finalOn; }
+  else if (finalActive){ on={samples:state.finalOn.samples&&sectionLoaded("samples"),
+    beat:state.finalOn.beat&&sectionLoaded("beat"),
+    vocals:state.finalOn.vocals&&sectionLoaded("vocals")}; }
   function ramp(g,v){ if (g) g.gain.setTargetAtTime(v,AC.currentTime,0.03); }
   ramp(trackGain,on.samples?1:0);
   ramp(padGain,on.beat?0.9:0);
@@ -658,18 +773,29 @@ function refreshGains(){
 function renderFinalUI(){
   [["finalToggleSamples","samples","🎧 Samples"],["finalToggleBeat","beat","🥁 Beat Machine"],["finalToggleVocals","vocals","🎤 Vocals"]]
   .forEach(function(cfg){
-    var b=$(cfg[0]), on=state.finalOn[cfg[1]];
-    b.textContent=cfg[2]+": "+(on?"ON":"OFF");
-    b.setAttribute("aria-pressed",on?"true":"false");
-    b.style.opacity=on?"1":"0.55";
+    var b=$(cfg[0]), loaded=sectionLoaded(cfg[1]), on=state.finalOn[cfg[1]];
+    b.textContent=loaded ? cfg[2]+": "+(on?"ON":"OFF")+" · loaded"
+                         : cfg[2]+": not accepted — not loaded";
+    b.setAttribute("aria-pressed",loaded&&on?"true":"false");
+    b.disabled=!loaded;
+    b.style.opacity=loaded?(on?"1":"0.55"):"0.45";
   });
+  var loadedNames=[], notNames=[];
+  ["samples","beat","vocals"].forEach(function(k){
+    (sectionLoaded(k)?loadedNames:notNames).push(SECTION_META[k].label);
+  });
+  setStatus("finalLoaded",
+    "Loaded into Preview and Create: "+(loadedNames.length?loadedNames.join(" + "):"nothing yet")+
+    (notNames.length?". Not accepted / not loaded: "+notNames.join(", ")+" — preview and Accept in their sections above.":"."),
+    loadedNames.length?"ok":"err");
   var inc=[];
-  if (state.finalOn.samples) inc.push("Samples"+(sampleRec.events.length&&sampleRec.playbackOn?" (recorded take)":" ("+state.selected.length+" chosen)"));
-  if (state.finalOn.beat) inc.push("Beat Machine"+(padRec.events.length&&padRec.playbackOn?" ("+padRec.events.length+" recorded hits)":" (live pads)"));
-  if (state.finalOn.vocals) inc.push("Vocals"+(voiceBuffer?" ("+voiceName+")":" (none recorded yet)"));
-  setStatus("finalIncluded","In the final take: "+(inc.length?inc.join(" + "):"nothing — every section is OFF")+
+  if (sectionLoaded("samples")&&state.finalOn.samples) inc.push("Samples"+(sampleRec.events.length&&sampleRec.playbackOn?" (recorded take)":" ("+state.selected.length+" chosen)"));
+  if (sectionLoaded("beat")&&state.finalOn.beat) inc.push("Beat Machine ("+padRec.events.length+" recorded hits)");
+  if (sectionLoaded("vocals")&&state.finalOn.vocals) inc.push("Vocals ("+voiceName+")");
+  setStatus("finalIncluded","In the final take: "+(inc.length?inc.join(" + "):"nothing — accept a section above and switch it ON")+
     (finalRec.events.length?" · recorded toggle moves will be applied in the export.":"."), inc.length?"ok":"err");
   $("clearFinalBtn").disabled=!finalRec.events.length;
+  updateAcceptButtons();
 }
 function renderSampleTakeUI(){
   var has=sampleRec.events.length>0;
@@ -685,7 +811,7 @@ function finishSampleRecording(fromStop){
   if (!was) return;
   if (sampleRec.events.length){
     sampleRec.playbackOn=true; renderSampleTakeUI(); renderFinalUI();
-    setStatus("sampleTakeStatus","✅ Sample take saved — your sample changes loop over 4 bars. Play samples only to hear it alone; it loads into the final mix in section 4."+(fromStop?" Press Play to hear it.":""),"ok");
+    setStatus("sampleTakeStatus","✅ Sample take saved — your sample changes loop over 4 bars. Play samples only to hear it alone; tap Accept below to load it into section 4."+(fromStop?" Press Play to hear it.":""),"ok");
     toast("Sample take saved.");
   } else setStatus("sampleTakeStatus","Sample recording stopped with no changes captured — record again and add, mute or switch samples while it runs.","err");
 }
@@ -839,6 +965,9 @@ function stopTransport(msg,keepMsg){
   sectionSolo=null; finalActive=false; refreshGains();
   $("playSampleBtn").textContent="▶ Play samples only";
   $("playBeatOnlyBtn").textContent="▶ Play beat machine only";
+  var _ps=$("previewSamplesBtn"); if (_ps) _ps.textContent="▶ Preview samples";
+  var _pb=$("previewBeatBtn"); if (_pb) _pb.textContent="▶ Preview beat machine";
+  updateAcceptButtons();
   if (seq.timer){ clearInterval(seq.timer); seq.timer=null; }
   seq.uiTimers.forEach(clearTimeout); seq.uiTimers=[];
   seq.playing=false; seq.mode="track"; seq.previewLoop=null;
@@ -849,6 +978,7 @@ function stopTransport(msg,keepMsg){
 }
 /* ---------- Control Panel: chosen samples, one at a time ---------- */
 function renderControlPanel(){
+  updateAcceptButtons();
   var host=$("chosenList"), editor=$("sampleEditor");
   host.innerHTML=""; editor.innerHTML="";
   if (state.activeSampleId && state.selected.indexOf(state.activeSampleId)<0) state.activeSampleId=null;
@@ -893,6 +1023,7 @@ function renderControlPanel(){
   vol.addEventListener("input",function(){
     ed.vol=vol.value/100;
     volLab.textContent="Sample volume "+vol.value+"%";
+    updateAcceptButtons(); renderFinalUI();
   });
   editor.appendChild(volLab); editor.appendChild(vol);
   var pitchLab=document.createElement("label");
@@ -909,6 +1040,7 @@ function renderControlPanel(){
   pitch.disabled = loop.layer==="drums";
   pitch.addEventListener("change",function(){
     ed.transpose=parseInt(pitch.value,10)||0;
+    updateAcceptButtons(); renderFinalUI();
     setStatus("libraryStatus","“"+loop.name+"” pitch set to "+(ed.transpose===0?"original key":(ed.transpose>0?"+":"")+ed.transpose+" semitones")+".","ok");
   });
   editor.appendChild(pitchLab); editor.appendChild(pitch);
@@ -921,15 +1053,15 @@ function renderControlPanel(){
     return b;
   }
   ebtns.appendChild(editBtn(ed.on?"Sample: ON":"Sample: OFF",ed.on,function(){
-    ed.on=!ed.on; renderLibrary(); renderControlPanel();
+    ed.on=!ed.on; renderLibrary(); renderControlPanel(); renderFinalUI();
     setStatus("libraryStatus","“"+loop.name+"” switched "+(ed.on?"ON.":"OFF — silent until you switch it back on."),ed.on?"ok":"");
   }));
   ebtns.appendChild(editBtn(ed.mute?"🔇 Muted":"Mute",ed.mute,function(){
-    ed.mute=!ed.mute; renderLibrary(); renderControlPanel();
+    ed.mute=!ed.mute; renderLibrary(); renderControlPanel(); renderFinalUI();
     setStatus("libraryStatus","“"+loop.name+"” "+(ed.mute?"muted.":"unmuted."),ed.mute?"":"ok");
   }));
   ebtns.appendChild(editBtn(ed.solo?"★ Solo":"Solo",ed.solo,function(){
-    ed.solo=!ed.solo; renderLibrary(); renderControlPanel();
+    ed.solo=!ed.solo; renderLibrary(); renderControlPanel(); renderFinalUI();
     setStatus("libraryStatus",ed.solo
       ? "Soloing “"+loop.name+"” — your other chosen samples are silenced while solo is on."
       : "Solo off for “"+loop.name+"” — all chosen samples play again.","ok");
@@ -940,7 +1072,7 @@ function renderControlPanel(){
   rm.addEventListener("click",function(){
     state.selected=state.selected.filter(function(x){ return x!==loop.id; });
     if (state.activeSampleId===loop.id) state.activeSampleId=null;
-    renderLibrary(); renderControlPanel();
+    renderLibrary(); renderControlPanel(); renderFinalUI();
     setStatus("libraryStatus","“"+loop.name+"” removed — "+state.selected.length+" of "+MAX_SAMPLES+" samples chosen.");
     toast(loop.name+" removed.");
   });
@@ -1005,12 +1137,11 @@ function renderLibrary(){
     prev.disabled=moodOff;
     prev.addEventListener("click",function(){
       var bpmBefore=state.bpm;
-      state.bpm=MOODS[loop.mood].bpm;
-      $("bpmSlider").value=state.bpm; $("bpmVal").textContent=state.bpm;
+      setTempo(MOODS[loop.mood].bpm);
       if (startTransport("preview",loop)){
         setStatus("libraryStatus","Previewing “"+loop.name+"” ("+loop.mood+" "+LAYER_NAMES[loop.layer].toLowerCase()+") at "+state.bpm+" BPM for two bars. Add it as a sample to keep it.","ok");
         setStatus("transportStatus","Preview playing — press Stop to end it early.");
-      } else { state.bpm=bpmBefore; }
+      } else { setTempo(bpmBefore); }
     });
     var add=document.createElement("button");
     add.type="button"; add.className="smallbtn";
@@ -1020,7 +1151,7 @@ function renderLibrary(){
       if (state.selected.indexOf(loop.id)>=0){
         state.selected=state.selected.filter(function(x){ return x!==loop.id; });
         if (state.activeSampleId===loop.id) state.activeSampleId=null;
-        renderLibrary(); renderControlPanel();
+        renderLibrary(); renderControlPanel(); renderFinalUI();
         setStatus("libraryStatus","“"+loop.name+"” removed — "+state.selected.length+" of "+MAX_SAMPLES+" samples chosen.");
         toast(loop.name+" removed.");
         return;
@@ -1031,7 +1162,7 @@ function renderLibrary(){
         return;
       }
       state.selected.push(loop.id);
-      renderLibrary(); renderControlPanel();
+      renderLibrary(); renderControlPanel(); renderFinalUI();
       setStatus("libraryStatus","“"+loop.name+"” chosen ("+state.selected.length+" of "+MAX_SAMPLES+"). Tap it in the Control Panel to customize it, or use it as-is."+(seq.playing&&seq.mode==="track"?" You will hear it right away.":" Press Play in section 4 to hear it."),"ok");
       toast(loop.name+" chosen.");
     });
@@ -1110,11 +1241,11 @@ function renderPadRecUI(){
 function finishPadRecording(fromStop){
   var wasRecording=padRec.recording||padRec.pending;
   padRec.recording=false; padRec.pending=false;
-  renderPadRecUI();
+  renderPadRecUI(); renderFinalUI();
   if (!wasRecording) return;
   if (padRec.events.length){
     padRec.playbackOn=true; renderPadRecUI();
-    setStatus("padStatus","✅ Pad performance saved — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" looping over 4 bars, in time with your track and baked into the export."+(fromStop?" Press Play to hear it.":""),"ok");
+    setStatus("padStatus","✅ Pad performance saved — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" looping over 4 bars. Preview it below, then tap Accept to load it into section 4."+(fromStop?"":""),"ok");
     toast("Pad performance saved.");
   } else {
     setStatus("padStatus","Pad recording stopped with no hits captured — tap Record pads and play the pads while the track runs.","err");
@@ -1154,7 +1285,7 @@ $("recordPadsBtn").addEventListener("click",function(){
 });
 $("playPadsBtn").addEventListener("click",function(){
   padRec.playbackOn=!padRec.playbackOn;
-  renderPadRecUI();
+  renderPadRecUI(); renderFinalUI();
   setStatus("padStatus",padRec.playbackOn
     ? "Pad playback ON — your recorded hits play with the track and go into the export."
     : "Pad playback OFF — recorded hits are kept but silent, and left out of the export until you switch playback back on.",
@@ -1162,21 +1293,27 @@ $("playPadsBtn").addEventListener("click",function(){
 });
 $("clearPadsBtn").addEventListener("click",function(){
   padRec.events=[]; padRec.recording=false; padRec.pending=false;
-  renderPadRecUI();
+  renderPadRecUI(); renderFinalUI();
   setStatus("padStatus","Recorded pads cleared. Tap Record pads for a fresh take.");
 });
 
 /* ---------- Transport controls ---------- */
 $("playBtn").addEventListener("click",function(){
   if (seq.playing){ stopTransport("Stopped. Your track setup is kept — press Play to hear it again."); return; }
+  if (!anySectionLoaded()){
+    setStatus("transportStatus","Nothing is loaded into Preview and Create yet — preview a section above and tap its Accept button first. Unaccepted sections never play in the final mix.","err");
+    toast("Accept a section first.");
+    return;
+  }
   if (startTransport("track")){
     finalActive=true; refreshGains(); renderFinalUI();
     setStatus("transportStatus","Playing at "+state.bpm+" BPM"+(state.selected.length?"":" — beat machine tempo running on its own; add samples any time")+". Toggle sections ON/OFF live, swap samples, or play the pads over it.","ok");
   }
 });
-$("bpmSlider").addEventListener("input",function(){
-  state.bpm=parseInt(this.value,10);
-  $("bpmVal").textContent=state.bpm;
+$("bpmSlider").addEventListener("input",function(){ setTempo(parseInt(this.value,10)); });
+$("cpBpmSlider").addEventListener("input",function(){
+  setTempo(parseInt(this.value,10));
+  setStatus("libraryStatus","Tempo set to "+state.bpm+" BPM — synced with section 4.","ok");
 });
 /* ---------- Voice: record / upload / play mix ---------- */
 var voiceBuffer=null, voiceName="", mediaRecorder=null, recChunks=[], recStream=null, voiceSource=null, mixPlaying=false;
@@ -1195,7 +1332,8 @@ function renderVoiceInfo(){
   rm.type="button"; rm.className="smallbtn"; rm.textContent="Remove voice";
   rm.addEventListener("click",function(){
     stopVoiceSource(); voiceBuffer=null; voiceName=""; autotunedBuffer=null; state.autotune.enabled=false; $("autotuneOffBtn").disabled=true;
-    renderVoiceInfo();
+    voiceVersion++;
+    renderVoiceInfo(); renderFinalUI();
     setStatus("voiceStatus","Voice clip removed. Record or upload a new one any time.");
   });
   row.appendChild(info); row.appendChild(rm); host.appendChild(row);
@@ -1203,12 +1341,12 @@ function renderVoiceInfo(){
   renderFinalUI();
 }
 function setVoiceBuffer(buf,name){
-  voiceBuffer=buf; voiceName=name;
+  voiceBuffer=buf; voiceName=name; voiceVersion++;
   autotunedBuffer=null; state.autotune.enabled=false;
   $("autotuneOffBtn").disabled=true;
   setStatus("autotuneStatus","Auto-tune is off for this new clip — pick a key and tap Apply to correct it.");
-  renderVoiceInfo();
-  setStatus("voiceStatus","Voice ready: "+name+" ("+fmtDur(buf.duration)+"). Shape it with a voice mod, then press “Play mix” in section 4 to hear it over your track.","ok");
+  renderVoiceInfo(); renderFinalUI();
+  setStatus("voiceStatus","Voice ready: "+name+" ("+fmtDur(buf.duration)+"). Preview it below, shape it with a voice mod, then tap Accept to load it into section 4.","ok");
   toast("Voice clip ready.");
 }
 /* ---------- Auto-tune (offline pitch correction, no libraries) ----------
@@ -1347,9 +1485,10 @@ function applyAutotune(){
       var keyNames=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
       autotuneInfo=keyNames[state.autotune.key]+" "+state.autotune.scale+", "+state.autotune.strength+"% strength";
       $("autotuneOffBtn").disabled=false;
-      setStatus("autotuneStatus","✅ Auto-tune applied ("+autotuneInfo+") — average correction "+res.avgCorrectionCents+" cents across the sung notes. Play mix and the export now use the corrected voice. Change key or strength and Apply again any time.","ok");
+      setStatus("autotuneStatus","✅ Auto-tune applied ("+autotuneInfo+") — average correction "+res.avgCorrectionCents+" cents across the sung notes. Preview vocals now uses the corrected voice; accept vocals to load it into the export. Change key or strength and Apply again any time.","ok");
       toast("Auto-tune applied.");
-      renderVoiceInfo();
+      voiceVersion++;
+      renderVoiceInfo(); renderFinalUI();
     }catch(err){
       setStatus("autotuneStatus","Auto-tune hit a problem ("+(err&&err.message?err.message:"unknown error")+"). Your original voice is untouched.","err");
     }
@@ -1414,6 +1553,7 @@ function renderVoiceModSliders(){
     slider.addEventListener("input",function(){
       params[def.key]=parseInt(slider.value,10);
       lab.textContent=def.label+" — "+slider.value+def.unit;
+      updateAcceptButtons(); renderFinalUI();
     });
     slider.addEventListener("change",function(){
       setStatus("voiceStatus",VOICE_MODS[state.voiceMod].label+" "+def.label.toLowerCase()+" set to "+params[def.key]+def.unit+". Press Play mix in section 4 to hear it; it is baked into the export.","ok");
@@ -1530,7 +1670,7 @@ $("voiceFile").addEventListener("change",function(){
 $("voiceVol").addEventListener("input",function(){
   state.voiceVol=this.value/100;
   $("voiceVolVal").textContent=this.value+"%";
-  refreshGains();
+  refreshGains(); updateAcceptButtons(); renderFinalUI();
 });
 function syncRobotBtn(){
   $("robotVoiceBtn").textContent = state.voiceMod==="robot"
@@ -1540,17 +1680,17 @@ function syncRobotBtn(){
 $("robotVoiceBtn").addEventListener("click",function(){
   state.voiceMod="robot";
   $("voiceMod").value="robot";
-  renderVoiceModSliders(); syncRobotBtn();
-  setStatus("voiceStatus","🤖 Robot voice ON — shape it with the robot intensity, pitch and edge sliders, then press Play mix in section 4 to hear it. It is baked into the export.","ok");
+  renderVoiceModSliders(); syncRobotBtn(); renderFinalUI();
+  setStatus("voiceStatus","🤖 Robot voice ON — shape it with the robot intensity, pitch and edge sliders, then press Preview vocals below to hear it. It is baked into the export.","ok");
   toast("Robot voice on.");
 });
 $("voiceMod").addEventListener("change",function(){
   state.voiceMod=this.value;
-  renderVoiceModSliders(); syncRobotBtn();
+  renderVoiceModSliders(); syncRobotBtn(); renderFinalUI();
   var label=VOICE_MODS[state.voiceMod].label;
   setStatus("voiceStatus", state.voiceMod==="none"
     ? "Voice mod off — your real voice, exactly as recorded."
-    : "Voice mod set to "+label+" — shape it with the sliders, then press Play mix in section 4 to hear it. It will be baked into the export.","ok");
+    : "Voice mod set to "+label+" — shape it with the sliders, then press Preview vocals below to hear it. It will be baked into the export.","ok");
   toast("Voice mod: "+label);
 });
 $("autotuneKey").addEventListener("change",function(){
@@ -1567,17 +1707,17 @@ $("autotuneStrength").addEventListener("input",function(){
 });
 $("autotuneApplyBtn").addEventListener("click",applyAutotune);
 $("autotuneOffBtn").addEventListener("click",function(){
-  state.autotune.enabled=false;
+  state.autotune.enabled=false; voiceVersion++; renderFinalUI();
   $("autotuneOffBtn").disabled=true;
-  setStatus("autotuneStatus","Auto-tune off — Play mix and the export use your original voice again. Tap Apply to turn it back on.");
+  setStatus("autotuneStatus","Auto-tune off — Preview vocals uses your original voice again; re-accept vocals to load it into section 4. Tap Apply to turn it back on.");
   renderVoiceInfo();
   toast("Auto-tune off.");
 });
 $("playMixBtn").addEventListener("click",function(){
   if (mixPlaying){ stopVoiceSource(); stopTransport("Mix stopped."); return; }
-  if (!state.selected.length && !voiceBuffer && !padRec.events.length && !sampleRec.events.length){
-    setStatus("finalStatus","Nothing loaded into the final mix yet — choose samples, record pads, or record vocals first.","err");
-    toast("Load a section first.");
+  if (!anySectionLoaded()){
+    setStatus("finalStatus","Nothing is loaded into the final mix yet — preview a section above and tap its Accept button. Unaccepted sections never play here.","err");
+    toast("Accept a section first.");
     return;
   }
   if (!ensureAudio()) return;
@@ -1586,7 +1726,7 @@ $("playMixBtn").addEventListener("click",function(){
   finalActive=true; refreshGains(); renderFinalUI();
   mixPlaying=true;
   $("playMixBtn").textContent="■ Stop mix";
-  if (voiceBuffer){
+  if (voiceBuffer && sectionLoaded("vocals") && state.finalOn.vocals){
     voiceSource=AC.createBufferSource(); voiceSource.buffer=effVoiceBuffer();
     voiceSource.onended=function(){
       if (!mixPlaying) return;
@@ -1624,11 +1764,17 @@ function encodeWav(buffer){
 }
 $("exportBars").addEventListener("change",function(){ state.exportBars=parseInt(this.value,10); });
 $("exportBtn").addEventListener("click",function(){
-  var hasSamples=state.finalOn.samples && (state.selected.length || (sampleRec.events.length&&sampleRec.playbackOn));
-  var hasBeat=state.finalOn.beat && padRec.events.length && padRec.playbackOn;
-  var hasVocals=state.finalOn.vocals && !!voiceBuffer;
-  if (!hasSamples && !hasBeat && !hasVocals && !finalRec.events.length){
-    setStatus("exportStatus","Nothing included to export — load a section and switch it ON above (Samples, Beat Machine, Vocals).","err");
+  var hasSamples=sectionLoaded("samples") && state.finalOn.samples && (state.selected.length || (sampleRec.events.length&&sampleRec.playbackOn));
+  var hasBeat=sectionLoaded("beat") && state.finalOn.beat && padRec.events.length && padRec.playbackOn;
+  var hasVocals=sectionLoaded("vocals") && state.finalOn.vocals && !!voiceBuffer;
+  /* A recorded final take can bring a loaded section back in mid-timeline. */
+  if (finalRec.events.length){
+    if (sectionLoaded("samples") && (state.selected.length || (sampleRec.events.length&&sampleRec.playbackOn))) hasSamples=true;
+    if (sectionLoaded("beat") && padRec.events.length && padRec.playbackOn) hasBeat=true;
+    if (sectionLoaded("vocals") && voiceBuffer) hasVocals=true;
+  }
+  if (!hasSamples && !hasBeat && !hasVocals){
+    setStatus("exportStatus","Nothing included to export — preview a section above, tap Accept to load it here, and switch it ON. Unaccepted sections are never exported.","err");
     toast("Nothing included in the final take.");
     return;
   }
@@ -1639,7 +1785,7 @@ $("exportBtn").addEventListener("click",function(){
   }
   var bars=state.exportBars, sd=stepSeconds();
   var dur=bars*16*sd;
-  if (voiceBuffer && (state.finalOn.vocals||finalRec.events.length)) dur=Math.max(dur,voicePlayDuration()+0.3);
+  if (hasVocals) dur=Math.max(dur,voicePlayDuration()+0.3);
   if (dur>180){
     setStatus("exportStatus","That mix would run over 3 minutes ("+fmtDur(dur)+"), which is too long to render here. Shorten the voice clip or pick fewer bars.","err");
     return;
@@ -1672,7 +1818,7 @@ $("exportBtn").addEventListener("click",function(){
       });
     }
   }
-  if (padRec.events.length && padRec.playbackOn){
+  if (hasBeat){
     var pg=ctx.createGain(); pg.gain.value=0.9; pg.connect(out);
     var cycleDur=64*sd;
     for (var cyc=0;cyc*cycleDur<dur;cyc++){
@@ -1682,7 +1828,7 @@ $("exportBtn").addEventListener("click",function(){
       });
     }
   }
-  if (voiceBuffer && (state.finalOn.vocals || finalRec.events.length)){
+  if (hasVocals){
     var vg=ctx.createGain(); vg.connect(out);
     /* vocals toggle timeline: gain follows recorded moves, else the switch */
     var vSteps=Math.ceil(dur/sd), lastV=null;
@@ -1777,10 +1923,7 @@ $("loadPresetFile").addEventListener("change",function(){
       state.selected=fromLayers.slice(0,MAX_SAMPLES);
       state.activeSampleId=null;
     }
-    if (typeof p.bpm==="number"){
-      state.bpm=Math.max(60,Math.min(160,Math.round(p.bpm)));
-      $("bpmSlider").value=state.bpm; $("bpmVal").textContent=state.bpm;
-    }
+    if (typeof p.bpm==="number") setTempo(p.bpm);
     if (typeof p.voiceVol==="number"){
       state.voiceVol=Math.max(0,Math.min(1,p.voiceVol));
       $("voiceVol").value=Math.round(state.voiceVol*100);
@@ -1852,9 +1995,11 @@ $("loadPresetFile").addEventListener("change",function(){
         return ev && typeof ev.step==="number" && ev.on;
       });
     }
+    acceptedPrint={samples:null,beat:null,vocals:null}; /* loaded preset still needs Accept per section */
+    voiceVersion++;
     renderMoodToggles(); renderLayers(); renderLibrary();
     renderSampleTakeUI(); renderFinalUI();
-    setStatus("presetStatus","Preset loaded from “"+file.name+"” — "+state.selected.length+" sample"+(state.selected.length===1?"":"s")+" chosen at "+state.bpm+" BPM."+
+    setStatus("presetStatus","Preset loaded from “"+file.name+"” — "+state.selected.length+" sample"+(state.selected.length===1?"":"s")+" chosen at "+state.bpm+" BPM. Preview each section and tap Accept to load it into section 4."+
       (bad.length?" Note: "+bad.join(", ")+" named a sample this studio does not have, so it was skipped.":" Press Play to hear it."),
       bad.length?"err":"ok");
   }).catch(function(){
@@ -1906,6 +2051,7 @@ var voiceOnlyPlaying=false;
 $("playVoiceOnlyBtn").addEventListener("click",function(){
   if (voiceOnlyPlaying){ stopVoiceSource(); voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
     $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+    $("previewVocalsBtn").textContent="▶ Preview vocals";
     setStatus("voiceStatus","Vocals-only playback stopped."); return; }
   if (!voiceBuffer){ setStatus("voiceStatus","Record or upload a voice clip first, then play vocals only.","err"); return; }
   if (!ensureAudio()) return;
@@ -1914,6 +2060,7 @@ $("playVoiceOnlyBtn").addEventListener("click",function(){
   voiceSource=AC.createBufferSource(); voiceSource.buffer=effVoiceBuffer();
   voiceSource.onended=function(){ voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
     $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+    $("previewVocalsBtn").textContent="▶ Preview vocals";
     setStatus("voiceStatus","Vocals finished — hear them in the final mix in section 4.","ok"); };
   connectVoice(AC,voiceSource,voiceGain);
   voiceSource.start(AC.currentTime+0.05);
@@ -1923,15 +2070,20 @@ $("playVoiceOnlyBtn").addEventListener("click",function(){
 });
 $("clearVoiceBtn").addEventListener("click",function(){
   stopVoiceSource(); voiceOnlyPlaying=false; sectionSolo=null; refreshGains();
-  voiceBuffer=null; voiceName=""; autotunedBuffer=null; state.autotune.enabled=false;
+  voiceBuffer=null; voiceName=""; autotunedBuffer=null; state.autotune.enabled=false; voiceVersion++;
   $("autotuneOffBtn").disabled=true;
   $("playVoiceOnlyBtn").textContent="▶ Play vocals only";
+  $("previewVocalsBtn").textContent="▶ Preview vocals";
   renderVoiceInfo(); renderFinalUI();
   setStatus("voiceStatus","Vocals cleared. Record or upload a fresh take any time.");
 });
 [["finalToggleSamples","samples","Samples"],["finalToggleBeat","beat","Beat Machine"],["finalToggleVocals","vocals","Vocals"]]
 .forEach(function(cfg){
   $(cfg[0]).addEventListener("click",function(){
+    if (!sectionLoaded(cfg[1])){
+      setStatus("finalStatus",cfg[2]+" is not accepted, so it is not loaded here. Preview it in its section and tap Accept first.","err");
+      return;
+    }
     state.finalOn[cfg[1]]=!state.finalOn[cfg[1]];
     refreshGains(); renderFinalUI();
     setStatus("finalStatus",cfg[2]+" "+(state.finalOn[cfg[1]]?"ON — back in the final mix.":"OFF — dropped from the final mix.")+
@@ -1940,6 +2092,11 @@ $("clearVoiceBtn").addEventListener("click",function(){
 });
 $("recordFinalBtn").addEventListener("click",function(){
   if (finalRec.recording || finalRec.pending){ finishFinalRecording(false); return; }
+  if (!anySectionLoaded()){
+    setStatus("finalStatus","Nothing is loaded to record yet — preview a section above and tap its Accept button first.","err");
+    toast("Accept a section first.");
+    return;
+  }
   if (!ensureAudio()){ setStatus("finalStatus","Audio is not available in this browser, so the final take cannot record here.","err"); return; }
   $("recordFinalBtn").textContent="■ Stop final recording";
   if (!seq.playing || seq.mode!=="track"){
@@ -1962,6 +2119,32 @@ $("clearFinalBtn").addEventListener("click",function(){
   setStatus("finalStatus","Final take cleared — export will use the section toggles as they stand.");
 });
 
+/* ---------- Preview + Accept per section ---------- */
+$("previewSamplesBtn").addEventListener("click",function(){
+  var wasPlaying=seq.playing && sectionSolo==="samples";
+  $("playSampleBtn").click();
+  $("previewSamplesBtn").textContent=wasPlaying?"▶ Preview samples":"■ Stop preview";
+  if (!wasPlaying && sectionSolo==="samples")
+    setStatus("acceptSamplesStatus","▶ Previewing samples only — hear them before you use them. Like them? Tap Accept to load them into section 4.","ok");
+});
+$("previewBeatBtn").addEventListener("click",function(){
+  var wasPlaying=seq.playing && sectionSolo==="beat";
+  $("playBeatOnlyBtn").click();
+  $("previewBeatBtn").textContent=wasPlaying?"▶ Preview beat machine":"■ Stop preview";
+  if (!wasPlaying && sectionSolo==="beat")
+    setStatus("acceptBeatStatus","▶ Previewing the beat machine only — recorded hits loop, pads play live on top. Like it? Tap Accept to load it into section 4.","ok");
+});
+$("previewVocalsBtn").addEventListener("click",function(){
+  var wasPlaying=voiceOnlyPlaying;
+  $("playVoiceOnlyBtn").click();
+  $("previewVocalsBtn").textContent=wasPlaying?"▶ Preview vocals":"■ Stop preview";
+  if (!wasPlaying && voiceOnlyPlaying)
+    setStatus("acceptVocalsStatus","▶ Previewing vocals only, with mod and auto-tune — hear them before you use them. Like them? Tap Accept to load them into section 4.","ok");
+});
+$("acceptSamplesBtn").addEventListener("click",function(){ acceptSection("samples"); });
+$("acceptBeatBtn").addEventListener("click",function(){ acceptSection("beat"); });
+$("acceptVocalsBtn").addEventListener("click",function(){ acceptSection("vocals"); });
+
 /* ---------- Init ---------- */
 renderMoodToggles();
 renderMoodTabs();
@@ -1973,6 +2156,7 @@ renderVoiceInfo();
 renderVoiceModSliders();
 syncRobotBtn();
 renderSampleTakeUI();
+setTempo(state.bpm);
 renderFinalUI();
 </script>
 </body>
