@@ -106,6 +106,16 @@
   .solostate{margin-top:8px}
   .checkrow{display:flex;gap:10px;align-items:center;margin-top:12px;color:#e8e8ee;font-weight:700;font-size:.94rem}
   .checkrow input{width:20px;height:20px;accent-color:var(--lime)}
+  .guidebox{margin-top:12px;border:1px dashed var(--baby);border-radius:12px;padding:12px 14px;background:#101820}
+  .guidebox label{margin-top:0}
+  .guidebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .guidebtns .ghostbtn{margin-top:0}
+  .guidebtns .ghostbtn.on{border-color:var(--lime);color:var(--lime);box-shadow:0 0 12px rgba(163,230,53,.35)}
+  .syncgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
+  .syncrow{border:1px dashed #4a4a52;border-radius:12px;padding:10px 12px;background:#141416}
+  .syncrow label{margin-top:0}
+  .nudgebtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .nudgebtns .smallbtn{padding:8px 4px}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e1e21;border:1px solid var(--lime);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
@@ -183,6 +193,15 @@
       <button class="ghostbtn" id="soloStopSamplesBtn" type="button" disabled>■ Stop</button>
     </div>
     <p class="statusline solostate" id="soloSamplesState" role="status">Samples solo: stopped. Recording and playback here are completely solo — no beat machine, no vocals.</p>
+    <div class="guidebox">
+      <label>Guide while recording samples — monitor only, never recorded into the sample take</label>
+      <div class="guidebtns">
+        <button class="ghostbtn" id="guideSamplesBeatBtn" type="button" aria-pressed="false">Guide: play Beat Machine while recording — OFF</button>
+        <button class="ghostbtn" id="guideSamplesVocalsBtn" type="button" aria-pressed="false">Guide: play Vocals while recording — OFF</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Guide audio helps you sync to the other sections while you record. It is <strong>monitor only</strong> — it does not get recorded into this take. Sections only combine in section 4. Guide OFF (the default) keeps recording completely solo.</p>
+      <p class="statusline" id="guideSamplesStatus" role="status"></p>
+    </div>
     <div class="row" style="margin-top:12px">
       <button class="bigbtn" id="previewSamplesBtn" type="button" disabled>▶ Preview samples</button>
       <button class="bigbtn lime" id="acceptSamplesBtn" type="button">✓ Accept samples into final</button>
@@ -194,7 +213,7 @@
 
   <div class="panel">
     <h2>🥁 2. Beat Machine</h2>
-    <p class="hint">Tap the pads to play sounds live — <strong>on their own, with no samples chosen</strong>, or added on top of your samples — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Hit <strong>Record pads</strong> to capture a pad performance over a 4-bar loop, completely solo. It is only heard with the other sections in section 4, after Accept, while its toggle is ON.</p>
+    <p class="hint">Tap the pads to play sounds live — <strong>on their own, with no samples chosen</strong>, or added on top of your samples — drops, stabs and air horns for the big moments. On a keyboard, keys 1–8 work too. Hit <strong>Record pads</strong> to capture a pad performance over a 4-bar loop — completely solo by default, or with guide audio in your ears (monitor only, never recorded) if you switch it on below. It is only combined with the other sections in section 4, after Accept, while its toggle is ON.</p>
     <div class="pads" id="padGrid"></div>
     <div class="row" style="margin-top:14px">
       <button class="bigbtn" id="recordPadsBtn" type="button">● Record pads (4 bars)</button>
@@ -209,6 +228,15 @@
       <button class="ghostbtn" id="soloStopBeatBtn" type="button" disabled>■ Stop</button>
     </div>
     <p class="statusline solostate" id="soloBeatState" role="status">Beat Machine solo: stopped. Recording and playback here are completely solo — no samples, no vocals.</p>
+    <div class="guidebox">
+      <label>Guide while recording pads — monitor only, never recorded into the pad take</label>
+      <div class="guidebtns">
+        <button class="ghostbtn" id="guideBeatSamplesBtn" type="button" aria-pressed="false">Guide: play Samples while recording — OFF</button>
+        <button class="ghostbtn" id="guideBeatVocalsBtn" type="button" aria-pressed="false">Guide: play Vocals while recording — OFF</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Guide audio helps you sync your pad hits to the other sections. It is <strong>monitor only</strong> — only your pad hits are captured. Sections only combine in section 4. Guide OFF (the default) keeps recording completely solo.</p>
+      <p class="statusline" id="guideBeatStatus" role="status"></p>
+    </div>
     <div class="row" style="margin-top:12px">
       <button class="bigbtn" id="previewBeatBtn" type="button">▶ Preview beat machine</button>
       <button class="bigbtn lime" id="acceptBeatBtn" type="button">✓ Accept beat machine into final</button>
@@ -226,7 +254,7 @@
       <button class="ghostbtn" id="playVoiceOnlyBtn" type="button" style="margin-top:0" disabled>▶ Play vocals only</button>
       <button class="ghostbtn" id="clearVoiceBtn" type="button" style="margin-top:0" disabled>🗑 Clear vocals</button>
     </div>
-    <p class="hint" style="margin:10px 0 0">Vocals record <strong>completely solo</strong> — no samples or beat machine play while you record, so the take stays clean. Hear everything together in section 4 after you Accept each section and switch its toggle ON.</p>
+    <p class="hint" style="margin:10px 0 0">Vocals record <strong>completely solo</strong> by default — no samples or beat machine play while you record, so the take stays clean. If you switch a guide on below, that section plays in your ears to sync to, but it is <strong>monitor only and is not recorded into your vocal take</strong> (headphones recommended so the microphone does not pick it up from speakers). Hear everything combined in section 4 after you Accept each section and switch its toggle ON.</p>
     <label>Vocals solo transport — hear vocals alone while you tweak mods and auto-tune</label>
     <div class="solotransport" role="group" aria-label="Vocals solo transport">
       <button class="ghostbtn" id="soloPlayVocalsBtn" type="button" disabled>▶ Play</button>
@@ -234,6 +262,15 @@
       <button class="ghostbtn" id="soloStopVocalsBtn" type="button" disabled>■ Stop</button>
     </div>
     <p class="statusline solostate" id="soloVocalsState" role="status">Vocals solo: stopped. Recording and playback here are completely solo — no samples, no beat machine.</p>
+    <div class="guidebox">
+      <label>Guide while recording vocals — monitor only, never recorded into the vocal take</label>
+      <div class="guidebtns">
+        <button class="ghostbtn" id="guideVocalsSamplesBtn" type="button" aria-pressed="false">Guide: play Samples while recording — OFF</button>
+        <button class="ghostbtn" id="guideVocalsBeatBtn" type="button" aria-pressed="false">Guide: play Beat Machine while recording — OFF</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Sing along to the guide to stay in sync — the guide itself is <strong>not recorded</strong> into your vocal take; only your microphone is captured. Use headphones so the mic does not hear the guide from speakers. Sections only combine in section 4.</p>
+      <p class="statusline" id="guideVocalsStatus" role="status"></p>
+    </div>
     <label for="voiceFile">…or upload a voice clip (MP3, WAV, M4A)</label>
     <input type="file" id="voiceFile" accept="audio/*">
     <div id="voiceInfo"></div>
@@ -310,6 +347,46 @@
       </div>
     </div>
     <p class="statusline" id="transportStatus" role="status">Ready — the Beat Sampler starts empty. Choose samples, play the beat machine alone, or record vocals, then press Play. Sound on!</p>
+    <div class="controlpanel" style="margin-top:16px">
+      <h3>⏱️ Synchronization — one shared tempo &amp; bar grid</h3>
+      <p class="hint" style="margin-bottom:0">Samples, Beat Machine and Vocals all run on the same tempo and 4-bar grid, so they line up when combined here. Nudge a section earlier or later if a take sits slightly off the beat — offsets apply to the final preview and the WAV export. Quantize snaps recorded pad hits to the nearest step; count-in gives you a bar of clicks before recording starts; the metronome is monitor-only and never exported.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="ghostbtn" id="syncQuantizeBtn" type="button" style="margin-top:0" aria-pressed="true">Quantize takes to grid: ON</button>
+        <button class="ghostbtn" id="syncCountInBtn" type="button" style="margin-top:0" aria-pressed="true">Count-in bar: ON</button>
+      </div>
+      <button class="ghostbtn" id="syncMetronomeBtn" type="button" aria-pressed="false">Metronome click (monitor only): OFF</button>
+      <div class="syncgrid">
+        <div class="syncrow">
+          <label for="syncOffsetSamples">🎧 Samples offset — <span id="syncOffsetSamplesVal">0 ms</span></label>
+          <input type="range" id="syncOffsetSamples" min="-500" max="500" step="10" value="0">
+          <div class="nudgebtns">
+            <button class="smallbtn" id="nudgeSamplesMinus" type="button">−10 ms</button>
+            <button class="smallbtn" id="syncResetSamples" type="button">Reset 0</button>
+            <button class="smallbtn" id="nudgeSamplesPlus" type="button">+10 ms</button>
+          </div>
+        </div>
+        <div class="syncrow">
+          <label for="syncOffsetBeat">🥁 Beat Machine offset — <span id="syncOffsetBeatVal">0 ms</span></label>
+          <input type="range" id="syncOffsetBeat" min="-500" max="500" step="10" value="0">
+          <div class="nudgebtns">
+            <button class="smallbtn" id="nudgeBeatMinus" type="button">−10 ms</button>
+            <button class="smallbtn" id="syncResetBeat" type="button">Reset 0</button>
+            <button class="smallbtn" id="nudgeBeatPlus" type="button">+10 ms</button>
+          </div>
+        </div>
+        <div class="syncrow">
+          <label for="syncOffsetVocals">🎤 Vocals offset — <span id="syncOffsetVocalsVal">0 ms</span></label>
+          <input type="range" id="syncOffsetVocals" min="-500" max="500" step="10" value="0">
+          <div class="nudgebtns">
+            <button class="smallbtn" id="nudgeVocalsMinus" type="button">−10 ms</button>
+            <button class="smallbtn" id="syncResetVocals" type="button">Reset 0</button>
+            <button class="smallbtn" id="nudgeVocalsPlus" type="button">+10 ms</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" style="margin:8px 0 0">Positive offset = section plays later; negative = earlier. Guide audio while recording stays on the shared grid and is never recorded into another section's take — sections only combine and sync here in Preview and Create.</p>
+      <p class="statusline" id="syncStatus" role="status"></p>
+    </div>
     <label>Final mix sections — only accepted sections load; toggle loaded sections live, even during recording</label>
     <div class="row">
       <button class="ghostbtn" id="finalToggleSamples" type="button" style="margin-top:0" aria-pressed="true">🎧 Samples: ON</button>
@@ -354,8 +431,9 @@
     <details><summary>How do I get my sampler pad hits into the export?</summary><p>Tap Record pads and play your hits over the 4-bar loop. Your performance then plays back in time with the track and is baked into the WAV export. Turn pad playback off if you want to hear the track without it, or clear it and record a fresh take.</p></details>
     <details><summary>What do the voice mods do?</summary><p>The big 🤖 Robot voice button in the Voice Recorder turns on a classic ring-modulated robot effect with intensity, pitch and edge sliders. Echo and Reverb dress your voice up without changing its timing. Chipmunk and Deep shift the pitch by playing the clip faster or slower, so the length changes too. Every mod is baked into the export, and None always gives you your real voice back.</p></details>
     <details><summary>How does auto-tune work here?</summary><p>Tap Apply in the Voice Recorder and the studio analyzes your recording on your device, then snaps sung notes toward the key and scale you picked, by the strength you set. It renders offline in a few seconds rather than live, works best on a single voice singing held notes, and your original recording is kept so you can switch it off. The corrected voice is what Preview vocals and, once accepted, the export use.</p></details>
-    <details><summary>Are the sections really solo?</summary><p>Yes. Samples, Beat Machine and Vocals each record and play back completely on their own, with their own Play, Pause and Stop buttons so you can hear one section alone while you tweak it. Starting one section stops the others. Sections are only heard together in Preview and Create, after Accept, and only while their toggle there is ON — switch a toggle OFF and that section is silent in the final mix and export.</p></details>
+    <details><summary>Are the sections really solo?</summary><p>Yes. Samples, Beat Machine and Vocals each record and play back completely on their own, with their own Play, Pause and Stop buttons so you can hear one section alone while you tweak it. Starting one section stops the others. The one exception is guide audio you switch on yourself while recording: it plays in your ears to sync to, but is never recorded into the take. Sections are only combined together in Preview and Create, after Accept, and only while their toggle there is ON — switch a toggle OFF and that section is silent in the final mix and export.</p></details>
     <details><summary>How do Preview and Accept work?</summary><p>Each section has a Preview button so you can hear that section on its own before you use it. Nothing loads into Preview and Create until you tap that section's Accept button. If you change a section after accepting it, it unloads and asks you to preview and accept again — so the final mix and export only ever contain versions you approved.</p></details>
+    <details><summary>How do sync and guide audio work?</summary><p>Every section shares one tempo and 4-bar grid. In Preview and Create you can nudge each section earlier or later by milliseconds, quantize recorded pad hits to the grid, switch on a count-in bar, and use a monitor-only metronome click. While recording any section, its Guide buttons can play the other sections in your ears so you can sync to them — guide audio is monitor only and is never recorded into that section's take (use headphones when recording vocals so the mic does not pick the guide up from speakers). Sections only get combined, with their sync offsets applied, in Preview and Create and the WAV export.</p></details>
     <details><summary>What does it cost?</summary><p>$9.99/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $199/mo. Promo codes apply to the Top Tier Bundle and All Access.</p></details>
   </div>
 
@@ -495,6 +573,8 @@ var state = {
   loopEdits:{},
   voiceMod:"none",
   autotune:{enabled:false,key:0,scale:"major",strength:70},
+  sync:{quantize:true,countIn:true,metronome:false,offsets:{samples:0,beat:0,vocals:0}},
+  guide:{samples:{beat:false,vocals:false},beat:{samples:false,vocals:false},vocals:{samples:false,beat:false}},
   voiceModParams:{
     robot:{intensity:85,tone:52,edge:50},
     chipmunk:{pitch:50},
@@ -588,6 +668,7 @@ function setTempo(bpm){
     if (sl) sl.value=state.bpm;
     if (val) val.textContent=state.bpm;
   });
+  if (typeof renderSyncUI==="function" && $("syncStatus")) renderSyncUI();
 }
 /* Per-beat editing state, created on first touch so defaults stay clean */
 function editFor(id){
@@ -655,6 +736,11 @@ function sndKick(ctx,dest,t,vel){
   o.frequency.setValueAtTime(150,t);
   o.frequency.exponentialRampToValueAtTime(44,t+0.11);
   o.connect(g); o.start(t); o.stop(t+0.3);
+}
+function sndClick(ctx,dest,t,accent){
+  var o=ctx.createOscillator(), g=envGain(ctx,dest,t,accent?0.5:0.32,0.001,0.05);
+  o.type="square"; o.frequency.value=accent?1560:1040;
+  o.connect(g); o.start(t); o.stop(t+0.08);
 }
 function sndSnare(ctx,dest,t,vel){
   var n=ctx.createBufferSource(); n.buffer=noiseBuffer(ctx);
@@ -756,6 +842,9 @@ var finalActive = false;  /* final toggles govern combined playback in section 4
 var soloTransport = { section:null, state:"stopped" }; /* stopped | playing | paused */
 var voiceSolo = { offset:0, startedAt:0, rate:1 };
 var voiceRecording = false;
+var guideActive = null;      /* section being recorded with guide monitor transport (vocals) */
+var guideVoiceSource = null; /* looping guide vocal, monitor only — never captured */
+var voiceCountInTimer = null;
 var SOLO_UI = {
   samples:{label:"Samples",play:"soloPlaySamplesBtn",pause:"soloPauseSamplesBtn",stop:"soloStopSamplesBtn",state:"soloSamplesState",
     stopped:"Samples solo: stopped. Recording and playback here are completely solo — no beat machine, no vocals.",
@@ -780,7 +869,9 @@ function renderSoloTransports(){
     play.textContent = st==="paused" ? "▶ Resume" : "▶ Play";
     pause.disabled = st!=="playing";
     stop.disabled = st==="stopped";
-    label.textContent = ui[st];
+    label.textContent = ui[st] + (st==="playing" && recordingSection()===key && guideKeysFor(key).length
+      ? " Guide ON ("+guideKeysFor(key).map(function(k){return SECTION_META[k].label;}).join(" + ")+") — monitor only, not recorded into this take."
+      : "");
     label.className = "statusline solostate"+(st==="playing"?" ok":"");
   });
   var sActive=soloTransport.section==="samples" && soloTransport.state!=="stopped";
@@ -795,7 +886,7 @@ function renderSoloTransports(){
 }
 function voiceRecordingGuard(statusId){
   if (mediaRecorder && mediaRecorder.state==="recording"){
-    setStatus(statusId,"Finish the voice recording first — every section records completely solo, so nothing else can play into the microphone.","err");
+    setStatus(statusId,"Finish the voice recording first — guide toggles in section 3 are the only other audio allowed while vocals record, and guide is monitor only.","err");
     toast("Finish voice recording first.");
     return true;
   }
@@ -832,14 +923,152 @@ function finalOnAt(absStep){
           beat:!!on.beat&&sectionLoaded("beat"),
           vocals:!!on.vocals&&sectionLoaded("vocals")};
 }
+/* ---------- Synchronization + guide (monitor-only) audio ----------
+   One shared tempo/bar grid for every section. Sync offsets (ms) shift a
+   section only when combined in Preview and Create / export. Guide audio
+   plays other sections in your ears while one section records; it is
+   monitoring only and is never captured into that section's take. */
+function syncOffsetSec(key){ return (state.sync.offsets[key]||0)/1000; }
+function recordingSection(){
+  if (voiceRecording) return "vocals";
+  if (sampleRec.recording || sampleRec.pending) return "samples";
+  if (padRec.recording || padRec.pending) return "beat";
+  return null;
+}
+function guideOn(rec,key){ return !!(rec && key && rec!==key && state.guide[rec] && state.guide[rec][key]); }
+function guideKeysFor(rec){
+  return ["samples","beat","vocals"].filter(function(k){ return guideOn(rec,k); });
+}
+function guideHasContent(key){
+  if (key==="samples") return state.selected.length>0 || sampleRec.events.length>0;
+  if (key==="beat") return padRec.events.length>0;
+  if (key==="vocals") return !!voiceBuffer;
+  return false;
+}
+var GUIDE_UI={
+  samples:{status:"guideSamplesStatus",buttons:{beat:"guideSamplesBeatBtn",vocals:"guideSamplesVocalsBtn"}},
+  beat:{status:"guideBeatStatus",buttons:{samples:"guideBeatSamplesBtn",vocals:"guideBeatVocalsBtn"}},
+  vocals:{status:"guideVocalsStatus",buttons:{samples:"guideVocalsSamplesBtn",beat:"guideVocalsBeatBtn"}}
+};
+function renderGuideUI(){
+  ["samples","beat","vocals"].forEach(function(rec){
+    var ui=GUIDE_UI[rec];
+    Object.keys(ui.buttons).forEach(function(key){
+      var b=$(ui.buttons[key]); if (!b) return;
+      var on=guideOn(rec,key);
+      b.textContent="Guide: play "+SECTION_META[key].label+" while recording — "+(on?"ON":"OFF");
+      b.setAttribute("aria-pressed",on?"true":"false");
+      b.classList.toggle("on",on);
+    });
+    var keys=guideKeysFor(rec), el=$(ui.status);
+    if (!el) return;
+    if (!keys.length){
+      el.textContent="Guide OFF — recording "+SECTION_META[rec].label.toLowerCase()+" completely solo (default).";
+      el.className="statusline";
+    } else {
+      var names=keys.map(function(k){ return SECTION_META[k].label+(guideHasContent(k)?"":" (nothing recorded/chosen there yet)"); });
+      el.textContent="🎧 Guide ON: "+names.join(" + ")+" will play while you record "+SECTION_META[rec].label.toLowerCase()+
+        " so you can sync to it. Monitor only — guide audio is NOT recorded into this take."+
+        (rec==="vocals"?" Use headphones so the mic does not pick it up from speakers.":"");
+      el.className="statusline ok";
+    }
+  });
+}
+function renderSyncUI(){
+  var q=$("syncQuantizeBtn"); if (!q) return;
+  q.textContent="Quantize takes to grid: "+(state.sync.quantize?"ON":"OFF");
+  q.setAttribute("aria-pressed",state.sync.quantize?"true":"false");
+  var c=$("syncCountInBtn");
+  c.textContent="Count-in bar: "+(state.sync.countIn?"ON":"OFF");
+  c.setAttribute("aria-pressed",state.sync.countIn?"true":"false");
+  var m=$("syncMetronomeBtn");
+  m.textContent="Metronome click (monitor only): "+(state.sync.metronome?"ON":"OFF");
+  m.setAttribute("aria-pressed",state.sync.metronome?"true":"false");
+  [["samples","syncOffsetSamples","syncOffsetSamplesVal"],
+   ["beat","syncOffsetBeat","syncOffsetBeatVal"],
+   ["vocals","syncOffsetVocals","syncOffsetVocalsVal"]].forEach(function(cfg){
+    var sl=$(cfg[1]), val=$(cfg[2]), ms=state.sync.offsets[cfg[0]]||0;
+    if (sl) sl.value=ms;
+    if (val) val.textContent=(ms>0?"+":"")+ms+" ms";
+  });
+  var loaded=["samples","beat","vocals"].filter(function(k){ return sectionLoaded(k); })
+    .map(function(k){ var ms=state.sync.offsets[k]||0; return SECTION_META[k].label+" "+(ms>0?"+":"")+ms+" ms"; });
+  setStatus("syncStatus","⏱️ Sync: shared grid at "+state.bpm+" BPM (4-bar loop) · Samples "+state.sync.offsets.samples+
+    " ms · Beat Machine "+state.sync.offsets.beat+" ms · Vocals "+state.sync.offsets.vocals+" ms · Quantize "+
+    (state.sync.quantize?"ON":"OFF")+" · Count-in "+(state.sync.countIn?"ON":"OFF")+" · Metronome "+
+    (state.sync.metronome?"ON":"OFF")+(loaded.length?". Loaded sections and offsets: "+loaded.join(", ")+".":". Accept sections above to combine them here, synched."),
+    "ok");
+}
+function setSyncOffset(key,ms){
+  state.sync.offsets[key]=Math.max(-500,Math.min(500,Math.round(ms/10)*10||0));
+  renderSyncUI();
+}
+function nextBarTime(){
+  if (!AC) return 0;
+  if (!seq.playing || seq.paused) return AC.currentTime+0.05;
+  var sd=stepSeconds();
+  var abs=(AC.currentTime-seq.t0)/sd;
+  return seq.t0+Math.ceil((abs+0.001)/16)*16*sd;
+}
+function startGuideVocals(atTime){
+  if (!AC || guideVoiceSource || !voiceBuffer) return false;
+  var src=AC.createBufferSource();
+  src.buffer=effVoiceBuffer(); src.loop=true;
+  guideVoiceSource=src;
+  connectVoice(AC,src,voiceGain);
+  src.start(atTime||nextBarTime());
+  return true;
+}
+function stopGuideVocals(){
+  if (guideVoiceSource){
+    try{ guideVoiceSource.stop(); }catch(e){} /* onended wrapper stops robot osc */
+    guideVoiceSource=null;
+  }
+}
+function toggleGuide(rec,key){
+  state.guide[rec][key]=!state.guide[rec][key];
+  var on=state.guide[rec][key];
+  renderGuideUI(); refreshGains();
+  var recNow=recordingSection();
+  if (on && recNow===rec){
+    if (rec==="vocals" && (key==="samples"||key==="beat")){
+      if (!seq.playing && !startTransport("track",null,{guideFor:"vocals"})) return;
+      refreshGains();
+    }
+    if ((rec==="samples"||rec==="beat") && key==="vocals"){
+      if (!voiceBuffer)
+        setStatus(GUIDE_UI[rec].status,"Guide vocals ON, but there is no voice clip yet — record or upload vocals first and the guide will play on the next take.","err");
+      else startGuideVocals(nextBarTime());
+    }
+  }
+  if (!on && key==="vocals") stopGuideVocals();
+  if (!on && rec==="vocals" && recNow==="vocals" && !guideKeysFor("vocals").length && guideActive==="vocals"){
+    stopTransport(null,true);
+    voiceRecording=true; /* stopTransport does not touch the mic take; keep flag honest */
+    refreshGains();
+  }
+  toast("Guide "+SECTION_META[key].label+" while recording "+SECTION_META[rec].label.toLowerCase()+": "+(on?"ON (monitor only, not recorded)":"OFF"));
+}
 function refreshGains(){
   if (!AC) return;
   /* Idle: only live pad taps sound (Beat Machine alone). Combined playback
      happens only in section 4 (finalActive) and only for accepted sections
      whose toggle is ON. A solo section mutes everything else. */
   var on={samples:false,beat:true,vocals:false};
-  if (voiceRecording || soloTransport.state==="paused") on={samples:false,beat:false,vocals:false};
-  else if (sectionSolo){ on={samples:sectionSolo==="samples",beat:sectionSolo==="beat",vocals:sectionSolo==="vocals"}; }
+  if (soloTransport.state==="paused") on={samples:false,beat:false,vocals:false};
+  else if (voiceRecording){
+    /* Guide monitor only: chosen/recorded sections may play in your ears;
+       the mic take itself captures none of it digitally. */
+    on={samples:guideOn("vocals","samples"),beat:guideOn("vocals","beat"),vocals:false};
+  }
+  else if (sectionSolo){
+    on={samples:sectionSolo==="samples",beat:sectionSolo==="beat",vocals:sectionSolo==="vocals"};
+    var rec=recordingSection();
+    if (rec===sectionSolo) guideKeysFor(rec).forEach(function(k){ on[k]=true; });
+  }
+  else if (guideActive){
+    on={samples:guideOn(guideActive,"samples"),beat:guideOn(guideActive,"beat"),vocals:false};
+  }
   else if (finalActive){ on={samples:state.finalOn.samples&&sectionLoaded("samples"),
     beat:state.finalOn.beat&&sectionLoaded("beat"),
     vocals:state.finalOn.vocals&&sectionLoaded("vocals")}; }
@@ -873,6 +1102,7 @@ function renderFinalUI(){
   setStatus("finalIncluded","In the final take: "+(inc.length?inc.join(" + "):"nothing — accept a section above and switch it ON")+
     (finalRec.events.length?" · recorded toggle moves will be applied in the export.":"."), inc.length?"ok":"err");
   $("clearFinalBtn").disabled=!finalRec.events.length;
+  renderSyncUI();
   updateAcceptButtons();
 }
 function renderSampleTakeUI(){
@@ -883,6 +1113,7 @@ function renderSampleTakeUI(){
     $("recordSampleBtn").textContent=has?"● Re-record sample take (4 bars)":"● Record sample take (4 bars)";
 }
 function finishSampleRecording(fromStop){
+  stopGuideVocals();
   var was=sampleRec.recording||sampleRec.pending;
   sampleRec.recording=false; sampleRec.pending=false;
   renderSampleTakeUI(); renderFinalUI();
@@ -908,8 +1139,9 @@ function playPadEventsAtStep(step,bar,t){
   if (!padRec.events.length || !padRec.playbackOn || padRec.recording) return;
   var cycleStep=((bar-1)%4)*16+step, sd=stepSeconds();
   padRec.events.forEach(function(ev){
-    if (Math.floor(ev.step)===cycleStep){
-      PADS[ev.pad].play(AC,padGain,t+(ev.step-cycleStep)*sd);
+    var eff=state.sync.quantize ? ((Math.round(ev.step)%64)+64)%64 : ev.step;
+    if (Math.floor(eff)===cycleStep){
+      PADS[ev.pad].play(AC,padGain,t+(eff-cycleStep)*sd);
     }
   });
 }
@@ -931,30 +1163,54 @@ function planStep(step,bar,t){
     /* Step planning itself is solo/toggle gated — other sections are not even
        planned, so they cannot leak under a solo or an OFF toggle. */
     var aud={samples:false,beat:false};
-    if (sectionSolo) aud[sectionSolo]=true;
+    if (sectionSolo){
+      aud[sectionSolo]=true;
+      /* Guide monitor while this section records: other sections are
+         planned for your ears only — never captured into the take. */
+      var recNow=recordingSection();
+      if (recNow===sectionSolo){
+        if (guideOn(recNow,"samples")) aud.samples=true;
+        if (guideOn(recNow,"beat")) aud.beat=true;
+      }
+    }
+    else if (guideActive){
+      aud.samples=guideOn(guideActive,"samples");
+      aud.beat=guideOn(guideActive,"beat");
+    }
     else if (finalActive){
       aud.samples=sectionLoaded("samples")&&state.finalOn.samples;
       aud.beat=sectionLoaded("beat")&&state.finalOn.beat;
+    }
+    /* Sync offsets shift sections only when combined in the final mix. */
+    var sampleT=tt+(finalActive?syncOffsetSec("samples"):0);
+    var beatT=tt+(finalActive?syncOffsetSec("beat"):0);
+    if (step%4===0 && master){
+      var anyPending=sampleRec.pending||padRec.pending||finalRec.pending;
+      if (state.sync.countIn && anyPending) sndClick(AC,master,t,step===0);
+      else if (state.sync.metronome && (sectionSolo||finalActive||guideActive||recordingSection()))
+        sndClick(AC,master,t,step===0);
     }
     if (aud.samples && sampleRec.playbackOn && sampleRec.events.length && !sampleRec.recording){
       var snap=sampleSnapshotAt(cycleStep);
       if (snap) snap.selected.forEach(function(id){
         var loop=LOOP_BY_ID[id], e=loop&&snapshotAudible(snap,loop);
-        if (loop && e) playLoopStep(AC,trackGain,loop,step,tt,sd,e.vol);
+        if (loop && e) playLoopStep(AC,trackGain,loop,step,sampleT,sd,e.vol);
       });
     } else if (aud.samples) {
       state.selected.forEach(function(id){
         if (LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
-          playLoopStep(AC,trackGain,LOOP_BY_ID[id],step,tt,sd,editFor(id).vol);
+          playLoopStep(AC,trackGain,LOOP_BY_ID[id],step,sampleT,sd,editFor(id).vol);
       });
     }
-    if (aud.beat) playPadEventsAtStep(step,bar,tt);
+    if (aud.beat) playPadEventsAtStep(step,bar,beatT);
     /* capture sample-arrangement changes while recording a sample take */
     if (sectionSolo==="samples" && sampleRec.pending && step===0){
       sampleRec.pending=false; sampleRec.recording=true; sampleRec.events=[]; sampleRec.lastKey="";
       sampleRec.startAbsStep=(bar-1)*16;
+      if (guideOn("samples","vocals")) startGuideVocals(t);
+      refreshGains();
       seq.uiTimers.push(setTimeout(function(){
-        setStatus("sampleTakeStatus","🔴 Recording sample take — add, remove, mute, solo or switch moods now; every change is captured in time.","ok");
+        setStatus("sampleTakeStatus","🔴 Recording sample take — add, remove, mute, solo or switch moods now; every change is captured in time."+(guideKeysFor("samples").length?" Guide audio is monitor only and is not recorded into this take.":""),"ok");
         $("recordSampleBtn").textContent="■ Stop sample recording";
       },Math.max(0,(t-AC.currentTime)*1000)));
     }
@@ -991,9 +1247,11 @@ function planStep(step,bar,t){
     if (sectionSolo==="beat" && padRec.pending && step===0){
       padRec.pending=false; padRec.recording=true; padRec.events=[];
       padRec.startAbsStep=(bar-1)*16;
+      if (guideOn("beat","vocals")) startGuideVocals(t);
+      refreshGains();
       var delay=Math.max(0,(t-AC.currentTime)*1000);
       seq.uiTimers.push(setTimeout(function(){
-        setStatus("padStatus","🔴 Recording pads — tap your hits now. They loop over 4 bars and play back with the track.","ok");
+        setStatus("padStatus","🔴 Recording pads — tap your hits now. They loop over 4 bars and play back with the track."+(guideKeysFor("beat").length?" Guide audio is monitor only and is not recorded into this take.":""),"ok");
         $("recordPadsBtn").textContent="■ Stop pad recording";
       },delay));
     }
@@ -1040,6 +1298,7 @@ function startTransport(mode,previewLoop,opts){
      other section can sound even for the first fraction of a second. */
   sectionSolo=opts.solo||null;
   finalActive=!!opts.final;
+  guideActive=opts.guideFor||null;
   soloTransport=sectionSolo?{section:sectionSolo,state:"playing"}:{section:null,state:"stopped"};
   seq.mode=mode; seq.previewLoop=previewLoop||null;
   seq.previewStepsLeft = mode==="preview" ? 32 : 0;
@@ -1056,8 +1315,9 @@ function stopTransport(msg,keepMsg){
   if (sampleRec.recording || sampleRec.pending) finishSampleRecording(true);
   if (finalRec.recording || finalRec.pending) finishFinalRecording(true);
   if (voiceSource) stopVoiceSource();
+  stopGuideVocals();
   voiceOnlyPlaying=false; voiceSolo.offset=0;
-  sectionSolo=null; finalActive=false;
+  sectionSolo=null; finalActive=false; guideActive=null;
   soloTransport={section:null,state:"stopped"};
   seq.paused=false;
   refreshGains(); renderSoloTransports();
@@ -1117,6 +1377,7 @@ function pauseSoloSection(section){
     if (seq.timer){ clearInterval(seq.timer); seq.timer=null; }
     seq.uiTimers.forEach(clearTimeout); seq.uiTimers=[];
   }
+  stopGuideVocals();
   soloTransport.state="paused";
   refreshGains(); renderSoloTransports();
   setStatus(soloStatusId(section),"⏸ "+SOLO_UI[section].label+" solo paused — press Play to resume where you left off, or Stop to reset.","ok");
@@ -1131,6 +1392,7 @@ function resumeSoloSection(section){
   seq.paused=false;
   soloTransport.state="playing";
   refreshGains(); renderSoloTransports();
+  if (recordingSection()===section && guideOn(section,"vocals")) startGuideVocals(nextBarTime());
   seq.timer=setInterval(seqTick,25);
   seqTick();
   setStatus(soloStatusId(section),"▶ "+SOLO_UI[section].label+" solo resumed — only this section is audible.","ok");
@@ -1438,17 +1700,18 @@ var PADS=[
 function hitPad(i,btn){
   if (!ensureAudio()){ setStatus("padStatus","Audio is not available in this browser, so the pads cannot play here.","err"); return; }
   if (btn){ btn.classList.add("hit"); setTimeout(function(){ btn.classList.remove("hit"); },160); }
-  if (voiceRecording){
-    setStatus("padStatus","Vocals are recording completely solo, so the pads stay silent — finish the voice take first.","err");
+  if (voiceRecording && !guideOn("vocals","beat")){
+    setStatus("padStatus","Vocals are recording solo (Beat Machine guide is OFF), so the pads stay silent — switch the Beat Machine guide on in section 3 to hear pads while recording, or finish the voice take first.","err");
     return;
   }
   if (soloTransport.section==="beat" && soloTransport.state==="paused"){
     setStatus("padStatus","Beat Machine solo is paused — press Play to resume before tapping pads, so hits land in time.","err");
     return;
   }
-  if ((sectionSolo && sectionSolo!=="beat") || (finalActive && !(sectionLoaded("beat")&&state.finalOn.beat))){
+  var guideBeatMonitor = (recordingSection() && recordingSection()!=="beat" && guideOn(recordingSection(),"beat"));
+  if (!guideBeatMonitor && ((sectionSolo && sectionSolo!=="beat") || (finalActive && !(sectionLoaded("beat")&&state.finalOn.beat)))){
     setStatus("padStatus", sectionSolo
-      ? SOLO_UI[sectionSolo].label+" are playing solo, so the Beat Machine stays silent. Press Play in the Beat Machine section to hear the pads alone."
+      ? SOLO_UI[sectionSolo].label+" are playing solo, so the Beat Machine stays silent. Switch the Beat Machine guide on in that section to hear pads while it records, or press Play in the Beat Machine section to hear the pads alone."
       : "Beat Machine is not loaded and ON in section 4, so it stays silent in the final mix. Accept it and switch its toggle ON, or press Play here to hear it solo.","err");
     return;
   }
@@ -1456,8 +1719,9 @@ function hitPad(i,btn){
   if (padRec.recording && sectionSolo==="beat" && seq.playing && !seq.paused && seq.mode==="track"){
     var posSteps=(AC.currentTime-seq.t0)/stepSeconds();
     var rel=((posSteps-padRec.startAbsStep)%64+64)%64;
+    if (state.sync.quantize) rel=((Math.round(rel)%64)+64)%64;
     padRec.events.push({pad:i,step:rel});
-    setStatus("padStatus","🔴 Recording pads — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" captured. Tap Stop pad recording when your 4-bar performance is done.","ok");
+    setStatus("padStatus","🔴 Recording pads — "+padRec.events.length+" hit"+(padRec.events.length===1?"":"s")+" captured"+(state.sync.quantize?" (quantized to the grid)":"")+". Tap Stop pad recording when your 4-bar performance is done.","ok");
   } else {
     setStatus("padStatus",PADS[i].name+"! Record pads to capture hits like this into your track and export.");
   }
@@ -1471,6 +1735,7 @@ function renderPadRecUI(){
     $("recordPadsBtn").textContent=has?"● Re-record pads (4 bars)":"● Record pads (4 bars)";
 }
 function finishPadRecording(fromStop){
+  stopGuideVocals();
   var wasRecording=padRec.recording||padRec.pending;
   padRec.recording=false; padRec.pending=false;
   renderPadRecUI(); renderFinalUI();
@@ -1503,14 +1768,14 @@ $("recordPadsBtn").addEventListener("click",function(){
   if (padRec.recording || padRec.pending){ finishPadRecording(false); return; }
   if (voiceRecordingGuard("padStatus")) return;
   if (!ensureAudio()){ setStatus("padStatus","Audio is not available in this browser, so pads cannot record here.","err"); return; }
-  /* Beat Machine records completely solo — samples and vocals never play
-     or get captured while pads record. */
+  /* Beat Machine records solo by default; guide sections, if switched on,
+     play monitor-only and are never captured into the pad take. */
   if (!(seq.playing && !seq.paused && sectionSolo==="beat" && seq.mode==="track")){
     if (!startSeqSolo("beat")){ renderPadRecUI(); return; }
   }
   $("recordPadsBtn").textContent="■ Stop pad recording";
   padRec.pending=true;
-  setStatus("padStatus","🎬 Count-in — Beat Machine recording solo, pad recording begins on the next bar. No samples, no vocals. Get your fingers ready…","ok");
+  setStatus("padStatus","🎬 Count-in — pad recording begins on the next bar, synched to the shared grid. Get your fingers ready…"+(guideKeysFor("beat").length?" Guide ("+guideKeysFor("beat").map(function(k){return SECTION_META[k].label;}).join(" + ")+") plays monitor-only and is not recorded into this take.":" No samples, no vocals — completely solo."),"ok");
 });
 $("playPadsBtn").addEventListener("click",function(){
   padRec.playbackOn=!padRec.playbackOn;
@@ -1851,13 +2116,24 @@ function stopVoiceSource(){
   $("playMixBtn").textContent="▶ Play mix (track + voice)";
 }
 $("recordBtn").addEventListener("click",function(){
+  if (voiceCountInTimer){
+    clearTimeout(voiceCountInTimer); voiceCountInTimer=null;
+    voiceRecording=false;
+    if (recStream){ recStream.getTracks().forEach(function(tr){ tr.stop(); }); recStream=null; }
+    $("recordBtn").textContent="● Record voice";
+    refreshGains();
+    setStatus("voiceStatus","Count-in cancelled — nothing recorded. Tap Record voice when you are ready.");
+    return;
+  }
   if (mediaRecorder && mediaRecorder.state==="recording"){ mediaRecorder.stop(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){
     setStatus("voiceStatus","This browser cannot record from the microphone here. Upload a voice clip instead — that works everywhere.","err");
     return;
   }
   if (!ensureAudio()){ setStatus("voiceStatus","Audio is not available in this browser, so recording cannot start here.","err"); return; }
-  /* Vocals record completely solo: stop every other section first. */
+  /* Vocals record solo by default: stop other playback first. Guide
+     sections (if switched on) restart as monitor-only playback below —
+     the microphone take never captures them digitally. */
   stopTransport(null,true);
   voiceRecording=true; refreshGains();
   setStatus("voiceStatus","Asking for microphone permission — tap Allow when your browser asks…");
@@ -1867,7 +2143,7 @@ $("recordBtn").addEventListener("click",function(){
     mediaRecorder.ondataavailable=function(e){ if (e.data && e.data.size) recChunks.push(e.data); };
     mediaRecorder.onstop=function(){
       $("recordBtn").textContent="● Record voice";
-      voiceRecording=false; refreshGains();
+      voiceRecording=false; stopTransport(null,true); refreshGains();
       if (recStream){ recStream.getTracks().forEach(function(tr){ tr.stop(); }); recStream=null; }
       var blob=new Blob(recChunks,{type:mediaRecorder.mimeType||"audio/webm"});
       if (!blob.size){ setStatus("voiceStatus","That recording came back empty — nothing was captured. Check your microphone and try again.","err"); return; }
@@ -1880,12 +2156,27 @@ $("recordBtn").addEventListener("click",function(){
     };
     mediaRecorder.onerror=function(){
       $("recordBtn").textContent="● Record voice";
-      voiceRecording=false; refreshGains();
+      voiceRecording=false; stopTransport(null,true); refreshGains();
       setStatus("voiceStatus","Recording hit a problem and stopped. Check your microphone and try again, or upload a clip.","err");
     };
-    mediaRecorder.start();
-    $("recordBtn").textContent="■ Stop recording";
-    setStatus("voiceStatus","🔴 Recording vocals solo… sing or talk now, then tap Stop recording. No samples or beat machine are playing, so the take stays clean.","ok");
+    var beginVoiceTake=function(){
+      voiceCountInTimer=null;
+      var guideNames=guideKeysFor("vocals").map(function(k){ return SECTION_META[k].label; });
+      if (guideNames.length) startTransport("track",null,{guideFor:"vocals"});
+      voiceRecording=true; refreshGains();
+      mediaRecorder.start();
+      $("recordBtn").textContent="■ Stop recording";
+      setStatus("voiceStatus", guideNames.length
+        ? "🔴 Recording vocals — guide playing in your ears: "+guideNames.join(" + ")+". Guide is monitor only and is NOT recorded into this take (headphones recommended). Sing or talk now, then tap Stop recording."
+        : "🔴 Recording vocals solo… sing or talk now, then tap Stop recording. No samples or beat machine are playing, so the take stays clean.","ok");
+    };
+    if (state.sync.countIn){
+      var sd=stepSeconds(), t0=AC.currentTime+0.08;
+      for (var beat=0;beat<4;beat++) sndClick(AC,master,t0+beat*4*sd,beat===0);
+      $("recordBtn").textContent="■ Cancel count-in";
+      setStatus("voiceStatus","🎬 Count-in — one bar of clicks at "+state.bpm+" BPM, then recording starts on the grid"+(guideKeysFor("vocals").length?" with your guide playing (monitor only, not recorded)":" solo")+". Get ready…","ok");
+      voiceCountInTimer=setTimeout(beginVoiceTake,Math.round((t0+16*sd-AC.currentTime)*1000));
+    } else beginVoiceTake();
   }).catch(function(err){
     voiceRecording=false; refreshGains();
     var denied = err && (err.name==="NotAllowedError"||err.name==="PermissionDeniedError");
@@ -1976,9 +2267,10 @@ $("playMixBtn").addEventListener("click",function(){
       setStatus("voiceStatus","Mix finished. Like it? Create the WAV export below.","ok");
     };
     connectVoice(AC,voiceSource,voiceGain);
-    voiceSource.start(AC.currentTime+0.08);
+    var vOff=syncOffsetSec("vocals");
+    voiceSource.start(AC.currentTime+0.08+Math.max(0,vOff),Math.max(0,-vOff));
   }
-  setStatus("finalStatus","▶ Final preview playing — only accepted sections with their toggle ON are audible. Toggle Samples / Beat Machine / Vocals ON and OFF live to edit the mix.","ok");
+  setStatus("finalStatus","▶ Final preview playing, synched on the shared "+state.bpm+" BPM grid — only accepted sections with their toggle ON are audible, with sync offsets applied. Toggle sections ON and OFF live to edit the mix.","ok");
 });
 
 /* ---------- Export WAV (offline render) ---------- */
@@ -2026,13 +2318,14 @@ $("exportBtn").addEventListener("click",function(){
   }
   var bars=state.exportBars, sd=stepSeconds();
   var dur=bars*16*sd;
-  if (hasVocals) dur=Math.max(dur,voicePlayDuration()+0.3);
+  dur+=Math.max(0,syncOffsetSec("samples"),syncOffsetSec("beat"),syncOffsetSec("vocals"));
+  if (hasVocals) dur=Math.max(dur,voicePlayDuration()+Math.max(0,syncOffsetSec("vocals"))+0.3);
   if (dur>180){
     setStatus("exportStatus","That mix would run over 3 minutes ("+fmtDur(dur)+"), which is too long to render here. Shorten the voice clip or pick fewer bars.","err");
     return;
   }
   var btn=$("exportBtn"); btn.disabled=true; btn.textContent="Rendering your mix…";
-  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+") — sections: "+[hasSamples?"Samples":null,hasBeat?"Beat Machine":null,hasVocals?"Vocals":null].filter(Boolean).join(" + ")+(finalRec.events.length?" with your recorded toggle moves":"")+"…");
+  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+"), synched — sections: "+[hasSamples?"Samples ("+state.sync.offsets.samples+" ms)":null,hasBeat?"Beat Machine ("+state.sync.offsets.beat+" ms)":null,hasVocals?"Vocals ("+state.sync.offsets.vocals+" ms)":null].filter(Boolean).join(" + ")+(finalRec.events.length?" with your recorded toggle moves":"")+". Guide/metronome monitor audio is never exported…");
   $("exportFallback").innerHTML="";
   var rate=44100;
   var ctx=new OfflineCtx(2,Math.ceil(rate*dur),rate);
@@ -2046,16 +2339,18 @@ $("exportBtn").addEventListener("click",function(){
     var t=s*sd+((s%2===1)?swing*sd:0);
     if (t>=dur) break;
     if (!finalOnAt(s).samples) continue;
+    var st2=t+syncOffsetSec("samples");
+    if (st2<0) continue;
     if (sampleRec.playbackOn && sampleRec.events.length){
       var snap=sampleSnapshotAt(s%64);
       if (snap) snap.selected.forEach(function(id){
         var loop=LOOP_BY_ID[id], e=loop&&snapshotAudible(snap,loop);
-        if (loop && e) playLoopStep(ctx,out,loop,s%16,t,sd,e.vol);
+        if (loop && e) playLoopStep(ctx,out,loop,s%16,st2,sd,e.vol);
       });
     } else {
       state.selected.forEach(function(id){
         if (LOOP_BY_ID[id] && loopAudible(LOOP_BY_ID[id]))
-          playLoopStep(ctx,out,LOOP_BY_ID[id],s%16,t,sd,editFor(id).vol);
+          playLoopStep(ctx,out,LOOP_BY_ID[id],s%16,st2,sd,editFor(id).vol);
       });
     }
   }
@@ -2064,22 +2359,24 @@ $("exportBtn").addEventListener("click",function(){
     var cycleDur=64*sd;
     for (var cyc=0;cyc*cycleDur<dur;cyc++){
       padRec.events.forEach(function(ev){
-        var t=cyc*cycleDur+ev.step*sd;
-        if (t<dur && finalOnAt(cyc*64+Math.floor(ev.step)).beat) PADS[ev.pad].play(ctx,pg,t);
+        var effStep=state.sync.quantize ? ((Math.round(ev.step)%64)+64)%64 : ev.step;
+        var t=cyc*cycleDur+effStep*sd+syncOffsetSec("beat");
+        if (t>=0 && t<dur && finalOnAt(cyc*64+Math.floor(effStep)).beat) PADS[ev.pad].play(ctx,pg,t);
       });
     }
   }
   if (hasVocals){
     var vg=ctx.createGain(); vg.connect(out);
     /* vocals toggle timeline: gain follows recorded moves, else the switch */
+    var vOff2=syncOffsetSec("vocals");
     var vSteps=Math.ceil(dur/sd), lastV=null;
     for (var vs2=0;vs2<=vSteps;vs2++){
       var vOn=finalOnAt(vs2).vocals?state.voiceVol:0;
-      if (vOn!==lastV){ vg.gain.setValueAtTime(vOn,Math.min(dur,vs2*sd)); lastV=vOn; }
+      if (vOn!==lastV){ vg.gain.setValueAtTime(vOn,Math.max(0,Math.min(dur,vs2*sd+vOff2))); lastV=vOn; }
     }
     var vs=ctx.createBufferSource(); vs.buffer=effVoiceBuffer();
     connectVoice(ctx,vs,vg);
-    vs.start(0);
+    vs.start(Math.max(0,vOff2),Math.max(0,-vOff2));
   }
   ctx.startRendering().then(function(rendered){
     var blob=encodeWav(rendered);
@@ -2121,7 +2418,7 @@ $("savePresetBtn").addEventListener("click",function(){
     voiceMod:state.voiceMod,voiceModParams:state.voiceModParams,autotune:state.autotune,
     padEvents:padRec.events,padPlaybackOn:padRec.playbackOn,
     finalOn:state.finalOn,sampleEvents:sampleRec.events,samplePlaybackOn:sampleRec.playbackOn,
-    finalEvents:finalRec.events};
+    finalEvents:finalRec.events,sync:state.sync,guide:state.guide};
   downloadBlob(new Blob([JSON.stringify(preset,null,2)],{type:"application/json"}),"manbot-music-track.json");
   setStatus("presetStatus","Track preset saved as manbot-music-track.json — chosen samples, tempo, controls and voice mod. Your voice clip is not inside the file.","ok");
 });
@@ -2237,10 +2534,26 @@ $("loadPresetFile").addEventListener("change",function(){
         return ev && typeof ev.step==="number" && ev.on;
       });
     }
+    if (p.sync && typeof p.sync==="object"){
+      if (typeof p.sync.quantize==="boolean") state.sync.quantize=p.sync.quantize;
+      if (typeof p.sync.countIn==="boolean") state.sync.countIn=p.sync.countIn;
+      if (typeof p.sync.metronome==="boolean") state.sync.metronome=p.sync.metronome;
+      if (p.sync.offsets) ["samples","beat","vocals"].forEach(function(k){
+        if (typeof p.sync.offsets[k]==="number") state.sync.offsets[k]=Math.max(-500,Math.min(500,Math.round(p.sync.offsets[k]/10)*10));
+      });
+    }
+    if (p.guide && typeof p.guide==="object"){
+      ["samples","beat","vocals"].forEach(function(rec){
+        if (!p.guide[rec]) return;
+        ["samples","beat","vocals"].forEach(function(k){
+          if (rec!==k && typeof p.guide[rec][k]==="boolean") state.guide[rec][k]=p.guide[rec][k];
+        });
+      });
+    }
     acceptedPrint={samples:null,beat:null,vocals:null}; /* loaded preset still needs Accept per section */
     voiceVersion++;
     renderMoodToggles(); renderLayers(); renderLibrary();
-    renderSampleTakeUI(); renderFinalUI();
+    renderSampleTakeUI(); renderGuideUI(); renderSyncUI(); renderFinalUI();
     setStatus("presetStatus","Preset loaded from “"+file.name+"” — "+state.selected.length+" sample"+(state.selected.length===1?"":"s")+" chosen at "+state.bpm+" BPM. Preview each section and tap Accept to load it into section 4."+
       (bad.length?" Note: "+bad.join(", ")+" named a sample this studio does not have, so it was skipped.":" Press Play to hear it."),
       bad.length?"err":"ok");
@@ -2254,15 +2567,15 @@ $("recordSampleBtn").addEventListener("click",function(){
   if (sampleRec.recording || sampleRec.pending){ finishSampleRecording(false); return; }
   if (voiceRecordingGuard("sampleTakeStatus")) return;
   if (!ensureAudio()){ setStatus("sampleTakeStatus","Audio is not available in this browser, so the sample take cannot record here.","err"); return; }
-  /* Samples record completely solo — beat machine and vocals never play
-     or get captured while a sample take records. Starting empty is fine:
-     add samples live and every change is captured. */
+  /* Samples record solo by default; guide sections, if switched on, play
+     monitor-only and are never captured. Starting empty is fine: add
+     samples live and every change is captured. */
   if (!(seq.playing && !seq.paused && sectionSolo==="samples" && seq.mode==="track")){
     if (!startSeqSolo("samples")){ renderSampleTakeUI(); return; }
   }
   $("recordSampleBtn").textContent="■ Stop sample recording";
   sampleRec.pending=true;
-  setStatus("sampleTakeStatus","🎬 Count-in — sample recording solo begins on the next bar. Add, mute or switch samples live; no beat machine, no vocals.","ok");
+  setStatus("sampleTakeStatus","🎬 Count-in — sample recording begins on the next bar, synched to the shared grid. Add, mute or switch samples live."+(guideKeysFor("samples").length?" Guide ("+guideKeysFor("samples").map(function(k){return SECTION_META[k].label;}).join(" + ")+") plays monitor-only and is not recorded into this take.":" No beat machine, no vocals — completely solo."),"ok");
 });
 $("playSampleBtn").addEventListener("click",function(){ toggleSoloSection("samples"); });
 $("clearSampleBtn").addEventListener("click",function(){
@@ -2352,6 +2665,40 @@ $("acceptSamplesBtn").addEventListener("click",function(){ acceptSection("sample
 $("acceptBeatBtn").addEventListener("click",function(){ acceptSection("beat"); });
 $("acceptVocalsBtn").addEventListener("click",function(){ acceptSection("vocals"); });
 
+/* ---------- Guide toggles + sync controls ---------- */
+[["samples","beat","guideSamplesBeatBtn"],["samples","vocals","guideSamplesVocalsBtn"],
+ ["beat","samples","guideBeatSamplesBtn"],["beat","vocals","guideBeatVocalsBtn"],
+ ["vocals","samples","guideVocalsSamplesBtn"],["vocals","beat","guideVocalsBeatBtn"]]
+.forEach(function(cfg){
+  $(cfg[2]).addEventListener("click",function(){ toggleGuide(cfg[0],cfg[1]); });
+});
+$("syncQuantizeBtn").addEventListener("click",function(){
+  state.sync.quantize=!state.sync.quantize; renderSyncUI();
+  setStatus("finalStatus","Quantize "+(state.sync.quantize?"ON — recorded pad hits snap to the nearest grid step, in preview and export.":"OFF — pad hits keep their exact timing."),"ok");
+});
+$("syncCountInBtn").addEventListener("click",function(){
+  state.sync.countIn=!state.sync.countIn; renderSyncUI();
+  setStatus("finalStatus","Count-in bar "+(state.sync.countIn?"ON — a bar of clicks before recording starts, so takes land on the grid.":"OFF — recording starts right away."),"ok");
+});
+$("syncMetronomeBtn").addEventListener("click",function(){
+  state.sync.metronome=!state.sync.metronome; renderSyncUI();
+  setStatus("finalStatus","Metronome "+(state.sync.metronome?"ON — monitor click on every beat while playing/recording. It is never recorded or exported.":"OFF."),"ok");
+});
+[["samples","syncOffsetSamples","nudgeSamplesMinus","nudgeSamplesPlus","syncResetSamples"],
+ ["beat","syncOffsetBeat","nudgeBeatMinus","nudgeBeatPlus","syncResetBeat"],
+ ["vocals","syncOffsetVocals","nudgeVocalsMinus","nudgeVocalsPlus","syncResetVocals"]]
+.forEach(function(cfg){
+  $(cfg[1]).addEventListener("input",function(){
+    setSyncOffset(cfg[0],parseInt(this.value,10)||0);
+  });
+  $(cfg[1]).addEventListener("change",function(){
+    setStatus("finalStatus",SECTION_META[cfg[0]].label+" sync offset set to "+state.sync.offsets[cfg[0]]+" ms — applied when sections combine in the final preview and export.","ok");
+  });
+  $(cfg[2]).addEventListener("click",function(){ setSyncOffset(cfg[0],state.sync.offsets[cfg[0]]-10); });
+  $(cfg[3]).addEventListener("click",function(){ setSyncOffset(cfg[0],state.sync.offsets[cfg[0]]+10); });
+  $(cfg[4]).addEventListener("click",function(){ setSyncOffset(cfg[0],0); });
+});
+
 /* ---------- Init ---------- */
 renderMoodToggles();
 renderMoodTabs();
@@ -2364,6 +2711,8 @@ renderVoiceModSliders();
 syncRobotBtn();
 renderSampleTakeUI();
 setTempo(state.bpm);
+renderGuideUI();
+renderSyncUI();
 renderFinalUI();
 renderSoloTransports();
 </script>
