@@ -132,6 +132,21 @@
   .trustbar p{color:#a9a9b3;font-size:.9rem;margin:10px auto 0;max-width:640px}
   footer{background:#141416;border-top:3px solid var(--purple);color:#a9a9b3;text-align:center;padding:26px 0;font-size:.9rem}
   @media(max-width:820px){.brand{font-size:1.9rem}.hero-banner{gap:16px}.hero h1{font-size:2.1rem}.banner-avatar{width:110px;min-height:0;height:auto;max-height:190px;align-self:center}.row{grid-template-columns:1fr}.transport{grid-template-columns:1fr}.layerrow{grid-template-columns:1fr auto}.layerrow .volwrap{grid-column:1/-1}.pads{grid-template-columns:repeat(2,1fr)}}
+
+/* Creator workflow pairing */
+.wf-strip{background:linear-gradient(160deg,#1c1c1f,#0d0d10);border:2px solid #7c3aed;border-radius:16px;padding:14px 16px;margin:0 0 18px;color:#f2f2f5;box-shadow:0 0 14px rgba(124,58,237,.30)}
+.wf-strip h2{font-size:1.05rem;margin:0 0 8px;color:#fff}
+.wf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0;font-size:.92rem}
+.wf-label{font-weight:800;color:#a3e635;min-width:118px}
+.wf-row.serious .wf-label{color:#38bdf8}
+.wf-step{display:inline-block;padding:6px 10px;border:1px solid #4a4a52;border-radius:999px;color:#f2f2f5;text-decoration:none;background:#232326;font-weight:700}
+.wf-step:hover{border-color:#a3e635}
+.wf-step.current{background:linear-gradient(180deg,#8b5cf6,#6d28d9);border-color:#c4b5fd;color:#fff;box-shadow:0 0 10px rgba(139,92,246,.55)}
+.wf-arrow{color:#a3e635;font-weight:900}
+.wf-note{color:#d8d8e0;font-size:.92rem;margin:8px 0 0}
+.wf-next{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;background:linear-gradient(180deg,#a3e635,#65a30d);color:#0d0d10;font-weight:900;text-decoration:none}
+.wf-loaded{display:none;margin-top:10px;padding:10px 12px;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.12);color:#e0f2fe;font-size:.95rem}
+@media(max-width:620px){.wf-label{min-width:100%}.wf-step{padding:5px 8px;font-size:.86rem}}
 </style>
 </head>
 <body>
@@ -161,6 +176,15 @@
 
 <div class="wrap demo">
 
+  <div class="wf-strip" aria-label="Creator workflow">
+    <h2>🧩 Creator workflows — every app pairs up</h2>
+    <div class="wf-row"><span class="wf-label">⚡ Quick flow</span><a class="wf-step" href="https://manbotservices.github.io/content-finder/">1 · Content Finder</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/meme-maker/">2 · GIF &amp; Meme Maker</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/multi-poster/">3 · Multi-Poster</a></div>
+    <div class="wf-row serious"><span class="wf-label">🎬 Serious flow</span><a class="wf-step current" aria-current="step" href="https://manbotservices.github.io/music-studio/">1 · Music Studio</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/video-creator/">2 · Video Creator</a><span class="wf-arrow">→</span><a class="wf-step" href="https://manbotservices.github.io/multi-poster/">3 · Multi-Poster</a></div>
+    <p class="wf-note"><strong>Serious flow:</strong> make your track here, export the WAV, then load it as the soundtrack in Video Creator. Finish by attaching the exported video in Multi-Poster (demo simulation).</p>
+    <a class="wf-next" href="https://manbotservices.github.io/video-creator/">Next: Video Creator →</a>
+  </div>
+
+  
   <div class="panel">
     <h2>🎧 1. Beat Sampler</h2>
     <p class="hint">Your beat library — it <strong>starts empty</strong>, so the track is all yours.  Every sample is royalty-free ManBot music. Choose <strong>up to 5 samples</strong> for your track — fewer is fine too. Tap <strong>Preview</strong> to hear a sample on its own for two bars, or <strong>Add sample</strong> to choose it. Chosen samples appear in the Control Panel below: tap one there to customize it, or simply use your samples as-is.</p>
