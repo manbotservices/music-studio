@@ -147,6 +147,23 @@
 .wf-next{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;background:linear-gradient(180deg,#a3e635,#65a30d);color:#0d0d10;font-weight:900;text-decoration:none}
 .wf-loaded{display:none;margin-top:10px;padding:10px 12px;border:1px solid #38bdf8;border-radius:10px;background:rgba(56,189,248,.12);color:#e0f2fe;font-size:.95rem}
 @media(max-width:620px){.wf-label{min-width:100%}.wf-step{padding:5px 8px;font-size:.86rem}}
+
+  /* Collapsible sections + instructions (layout compression) */
+  .collapse-toolbar{display:flex;gap:10px;margin:0 0 16px}
+  .collapse-toolbar button{flex:1;background:linear-gradient(180deg,#1e1e21,#141416);color:var(--baby);border:2px solid var(--baby);border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
+  .panel-toggle,.sub-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:transparent;border:none;color:#fff;cursor:pointer;padding:2px 0;font:inherit}
+  .panel-toggle{font-size:1.2rem;font-weight:800}
+  .sub-toggle{font-size:1rem;font-weight:800;color:#e8e8ee}
+  .panel-toggle .chev,.sub-toggle .chev{flex:0 0 auto;color:var(--lime);font-size:1.05rem;transition:transform .18s}
+  .panel-toggle[aria-expanded="false"] .chev,.sub-toggle[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+  .panel-body{margin-top:14px}.sub-body{margin-top:10px}
+  details.instr{margin:0 0 14px;border:1px solid #3a3a40;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.03)}
+  details.instr summary{cursor:pointer;color:var(--baby);font-weight:800;font-size:.88rem;padding:4px 0}
+  details.instr .hint,details.instr .wf-note{margin:6px 0 4px}
+  .kokoro-script{border:2px solid var(--lime);border-radius:14px;padding:16px;margin:14px 0;background:rgba(163,230,53,.07)}
+  .kokoro-script h3{color:#fff;margin-bottom:8px}
+  .kokoro-script textarea{min-height:110px;resize:vertical}
+  @media(max-width:620px){.panel{padding:16px}.panel-toggle{font-size:1.05rem}.collapse-toolbar{gap:8px}}
 </style>
 </head>
 <body>
@@ -274,6 +291,23 @@
   <div class="panel">
     <h2>🎤 3. Voice Recorder</h2>
     <p class="hint">Record vocals or narration with your microphone, or upload a voice clip you already have. Your voice stays on your device — nothing is uploaded, ever. Pick a voice mod and shape it with its sliders.</p>
+
+    <div class="kokoro-script" id="kokoroScriptPanel">
+      <h3>🎙️ Kokoro narration script</h3>
+      <p class="hint">Your carried-over script from Kokoro Narrator lives here. Read it while you record, copy it, or load fed Kokoro narration audio straight into the Voice Recorder.</p>
+      <label for="kokoroScriptText">Saved narration script</label>
+      <textarea id="kokoroScriptText" readonly placeholder="No Kokoro script carried over yet."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="ghostbtn" id="kokoroScriptLoadBtn" type="button" style="margin-top:0">↻ Load / refresh script</button>
+        <button class="ghostbtn" id="kokoroScriptCopyBtn" type="button" style="margin-top:0">📋 Copy script</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghostbtn" id="loadFedNarrationBtn" type="button" style="margin-top:0">🎙️ Load fed narration audio</button>
+        <button class="ghostbtn" id="kokoroScriptClearBtn" type="button" style="margin-top:0">🗑 Clear saved script</button>
+      </div>
+      <p class="statusline" id="kokoroScriptStatus" role="status"></p>
+      <p class="hint" style="margin:8px 0 0">No script yet? <a href="https://manbotservices.github.io/kokoro-narrator/">Open Kokoro Narrator</a>, write it there, then come back and tap Load / refresh.</p>
+    </div>
     <button class="bigbtn" id="recordBtn" type="button">● Record voice</button>
     <div class="row" style="margin-top:10px">
       <button class="ghostbtn" id="playVoiceOnlyBtn" type="button" style="margin-top:0" disabled>▶ Play vocals only</button>
@@ -435,6 +469,10 @@
       <option value="16">16 bars — longer narration bed</option>
     </select>
     <a class="bigbtn lime" id="exportBtn" href="https://square.link/u/InOCPr8Q" target="_blank" rel="noopener" style="margin-top:14px;display:block;text-align:center;text-decoration:none">🔒 WAV export — unlock with Creator Bundle $49.99/mo</a>
+
+    <button class="bigbtn lime" id="feedMusicBtn" type="button" style="margin-top:14px">🎬 Feed music to Video Creator →</button>
+    <p class="hint" style="margin-top:8px">Renders your accepted final mix and feeds it directly to Video Creator on this device — no file download. In Video Creator, tap <strong>Load fed music</strong> in the Soundtrack section.</p>
+    <p class="statusline" id="feedMusicStatus" role="status"></p>
     <p class="hint" style="margin-top:8px">Demo preview: play and record your mix here free. Downloads unlock with Creator Bundle $49.99/mo.</p>
     <p class="statusline" id="exportStatus" role="status"></p>
     <div id="exportFallback"></div>
@@ -2322,8 +2360,8 @@ function encodeWav(buffer){
   return new Blob([ab],{type:"audio/wav"});
 }
 $("exportBars").addEventListener("change",function(){ state.exportBars=parseInt(this.value,10); });
-$("exportBtn").addEventListener("click",function(){
-  setStatus("exportStatus","🔒 Demo preview — downloads unlock with Creator Bundle $49.99/mo. Preview your mix above — subscribe to export the WAV.","err"); return; /* DEMO LOCK */
+function renderFinalMixBlob(){
+  return new Promise(function(resolve,reject){
   var hasSamples=sectionLoaded("samples") && state.finalOn.samples && (state.selected.length || (sampleRec.events.length&&sampleRec.playbackOn));
   var hasBeat=sectionLoaded("beat") && state.finalOn.beat && padRec.events.length && padRec.playbackOn;
   var hasVocals=sectionLoaded("vocals") && state.finalOn.vocals && !!voiceBuffer;
@@ -2334,14 +2372,14 @@ $("exportBtn").addEventListener("click",function(){
     if (sectionLoaded("vocals") && voiceBuffer) hasVocals=true;
   }
   if (!hasSamples && !hasBeat && !hasVocals){
-    setStatus("exportStatus","Nothing included to export — preview a section above, tap Accept to load it here, and switch it ON. Unaccepted sections are never exported.","err");
+    setStatus("exportStatus","Nothing included to feed — preview a section above, tap Accept to load it here, and switch it ON. Unaccepted sections are never fed.","err");
     toast("Nothing included in the final take.");
-    return;
+    reject(new Error("Nothing included — accept a section and switch it ON first.")); return;
   }
   var OfflineCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if (!OfflineCtx){
-    setStatus("exportStatus","This browser cannot render an export file. Try a recent Chrome, Edge, Firefox or Safari.","err");
-    return;
+    setStatus("exportStatus","This browser cannot render the mix. Try a recent Chrome, Edge, Firefox or Safari.","err");
+    reject(new Error("This browser cannot render the mix.")); return;
   }
   var bars=state.exportBars, sd=stepSeconds();
   var dur=bars*16*sd;
@@ -2349,11 +2387,9 @@ $("exportBtn").addEventListener("click",function(){
   if (hasVocals) dur=Math.max(dur,voicePlayDuration()+Math.max(0,syncOffsetSec("vocals"))+0.3);
   if (dur>180){
     setStatus("exportStatus","That mix would run over 3 minutes ("+fmtDur(dur)+"), which is too long to render here. Shorten the voice clip or pick fewer bars.","err");
-    return;
+    reject(new Error("That mix would run over 3 minutes — shorten the voice clip or pick fewer bars.")); return;
   }
-  var btn=$("exportBtn"); btn.disabled=true; btn.textContent="Rendering your mix…";
-  setStatus("exportStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+"), synched — sections: "+[hasSamples?"Samples ("+state.sync.offsets.samples+" ms)":null,hasBeat?"Beat Machine ("+state.sync.offsets.beat+" ms)":null,hasVocals?"Vocals ("+state.sync.offsets.vocals+" ms)":null].filter(Boolean).join(" + ")+(finalRec.events.length?" with your recorded toggle moves":"")+". Guide/metronome monitor audio is never exported…");
-  $("exportFallback").innerHTML="";
+  setStatus("feedMusicStatus","Rendering "+bars+" bars at "+state.bpm+" BPM ("+fmtDur(dur)+"), synched — sections: "+[hasSamples?"Samples ("+state.sync.offsets.samples+" ms)":null,hasBeat?"Beat Machine ("+state.sync.offsets.beat+" ms)":null,hasVocals?"Vocals ("+state.sync.offsets.vocals+" ms)":null].filter(Boolean).join(" + ")+(finalRec.events.length?" with your recorded toggle moves":"")+". Guide/metronome monitor audio is never exported…");
   var rate=44100;
   var ctx=new OfflineCtx(2,Math.ceil(rate*dur),rate);
   var comp=ctx.createDynamicsCompressor();
@@ -2408,27 +2444,14 @@ $("exportBtn").addEventListener("click",function(){
   ctx.startRendering().then(function(rendered){
     var blob=encodeWav(rendered);
     var fname="manbot-music-mix-"+state.bpm+"bpm.wav";
-    var url=URL.createObjectURL(blob);
-    var sizeKB=Math.max(1,Math.round(blob.size/1024));
-    var fb=$("exportFallback");
-    fb.innerHTML="";
-    var link=document.createElement("a");
-    link.className="ghostbtn"; link.href=url; /* demo lock: no download link */
-    link.textContent="⬇ Tap to save "+fname+" ("+(sizeKB>=1024?(sizeKB/1024).toFixed(1)+" MB":sizeKB+" KB")+")";
-    fb.appendChild(link);
-    var note=document.createElement("p");
-    note.className="hint"; note.style.marginTop="8px";
-    note.textContent="If the download did not start on its own, tap the button above to save the file. Drop it straight into Video Creator as your soundtrack.";
-    fb.appendChild(note);
-    var a=document.createElement("a"); a.href=url; /* demo lock */
-    document.body.appendChild(a); a.click(); a.remove();
-    setStatus("exportStatus","✅ Mix rendered — "+fmtDur(dur)+" WAV ready. Royalty-free music, safe to post anywhere.","ok");
-    toast("Your mix is ready to save.");
+    resolve({blob:blob,name:fname,duration:dur});
   }).catch(function(err){
-    setStatus("exportStatus","Export failed while rendering ("+(err&&err.message?err.message:"unknown error")+"). Try fewer bars, then export again.","err");
-  }).then(function(){
-    btn.disabled=false; btn.textContent="⬇ Create — export mix as WAV";
+    reject(err||new Error("Rendering failed"));
   });
+  });
+}
+$("exportBtn").addEventListener("click",function(){
+  setStatus("exportStatus","🔒 Demo preview — downloads unlock with Creator Bundle $49.99/mo. Preview your mix above, feed it to Video Creator, or subscribe to export the WAV.","err");
 });
 
 /* ---------- Save / load preset ---------- */
@@ -2727,6 +2750,151 @@ renderGuideUI();
 renderSyncUI();
 renderFinalUI();
 renderSoloTransports();
+
+/* Shared creator-media feed (same manbotservices.github.io origin):
+   IndexedDB 'manbot-creator-media', store 'media',
+   keys 'music_track' and 'narration_track' -> {blob,name,type,updated}.
+   Internal app-to-app feed only — this is NOT a device download. */
+function manbotMediaDB(){return new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error("IndexedDB is not available in this browser"));return;}
+  var req=indexedDB.open("manbot-creator-media",1);
+  req.onupgradeneeded=function(){var db=req.result;if(!db.objectStoreNames.contains("media"))db.createObjectStore("media");};
+  req.onsuccess=function(){resolve(req.result);};
+  req.onerror=function(){reject(req.error||new Error("Could not open the creator media store"));};
+});}
+function manbotMediaPut(key,blob,name){return manbotMediaDB().then(function(db){return new Promise(function(resolve,reject){
+  var rec={blob:blob,name:name||key,type:(blob&&blob.type)||"audio/wav",updated:Date.now()};
+  var tx=db.transaction("media","readwrite");tx.objectStore("media").put(rec,key);
+  tx.oncomplete=function(){db.close();resolve(rec);};
+  tx.onerror=function(){db.close();reject(tx.error||new Error("Could not save the fed track"));};
+});});}
+function manbotMediaGet(key){return manbotMediaDB().then(function(db){return new Promise(function(resolve,reject){
+  var req=db.transaction("media","readonly").objectStore("media").get(key);
+  req.onsuccess=function(){db.close();resolve(req.result||null);};
+  req.onerror=function(){db.close();reject(req.error||new Error("Could not read the creator media store"));};
+});});}
+
+/* ---------- Kokoro script carry-over + fed narration ---------- */
+function refreshKokoroScript(showStatus){
+  var txt="",src="";
+  try{
+    txt=localStorage.getItem("manbot_narration_script")||"";
+    if(txt.trim())src="Kokoro Narrator";
+    else{txt=localStorage.getItem("manbot_creator_caption")||"";if(txt.trim())src="creator workflow caption";}
+  }catch(e){}
+  var box=$("kokoroScriptText"); if(box)box.value=txt;
+  if(showStatus!==false){
+    if(txt.trim())setStatus("kokoroScriptStatus","✅ Loaded your saved narration script from "+src+" ("+txt.trim().split(/\s+/).length+" words). Read it while you record below.","ok");
+    else setStatus("kokoroScriptStatus","No Kokoro script carried over yet — open Kokoro Narrator, write your script there, then tap Load / refresh here.","err");
+  }
+  return txt;
+}
+$("kokoroScriptLoadBtn").addEventListener("click",function(){refreshKokoroScript(true);});
+$("kokoroScriptCopyBtn").addEventListener("click",function(){
+  var txt=$("kokoroScriptText").value.trim();
+  if(!txt){setStatus("kokoroScriptStatus","Nothing to copy yet — load a Kokoro script first.","err");return;}
+  function done(){setStatus("kokoroScriptStatus","📋 Script copied.","ok");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){$("kokoroScriptText").select();document.execCommand("copy");done();});}
+  else{$("kokoroScriptText").select();document.execCommand("copy");done();}
+});
+$("kokoroScriptClearBtn").addEventListener("click",function(){
+  try{localStorage.removeItem("manbot_narration_script");}catch(e){}
+  refreshKokoroScript(false);
+  setStatus("kokoroScriptStatus","Saved Kokoro narration script cleared from this device. A creator caption, if one exists, is shown above as fallback.","ok");
+});
+$("loadFedNarrationBtn").addEventListener("click",function(){
+  var btn=this;btn.disabled=true;
+  setStatus("kokoroScriptStatus","Looking for fed Kokoro narration on this device…");
+  manbotMediaGet("narration_track").then(function(rec){
+    if(!rec||!rec.blob)throw new Error("No fed narration found yet — in Kokoro Narrator, generate with Kokoro voices, then tap Feed narration to Music Studio / Video Creator.");
+    if(!ensureAudio())throw new Error("Audio is not available in this browser, so the narration cannot be read here.");
+    return rec.blob.arrayBuffer().then(function(ab){return AC.decodeAudioData(ab);}).then(function(buf){
+      setVoiceBuffer(buf,rec.name||"kokoro-narration.wav");
+      setStatus("kokoroScriptStatus","✅ Fed Kokoro narration loaded into the Voice Recorder: "+(rec.name||"kokoro-narration.wav")+(rec.updated?" · fed "+new Date(rec.updated).toLocaleString():"")+". Preview it, then tap Accept vocals into final.","ok");
+    });
+  }).catch(function(err){
+    setStatus("kokoroScriptStatus","❌ "+String(err&&err.message||err),"err");
+  }).then(function(){btn.disabled=false;});
+});
+refreshKokoroScript(true);
+
+/* ---------- Feed final music directly to Video Creator (IDB, no download) ---------- */
+$("feedMusicBtn").addEventListener("click",function(){
+  var btn=this;btn.disabled=true;btn.textContent="⏳ Rendering + feeding music…";
+  setStatus("feedMusicStatus","Rendering your accepted final mix to feed Video Creator…");
+  renderFinalMixBlob().then(function(out){
+    return manbotMediaPut("music_track",out.blob,out.name).then(function(rec){return {out:out,rec:rec};});
+  }).then(function(r){
+    setStatus("feedMusicStatus","✅ Music fed to Video Creator: "+r.out.name+" ("+fmtDur(r.out.duration)+"). Opening Video Creator — tap Load fed music in Soundtrack.","ok");
+    toast("Music fed to Video Creator.");
+    setTimeout(function(){location.href="https://manbotservices.github.io/video-creator/";},700);
+  }).catch(function(err){
+    setStatus("feedMusicStatus","❌ Could not feed music: "+String(err&&err.message||err),"err");
+    btn.disabled=false;btn.textContent="🎬 Feed music to Video Creator →";
+  });
+});
+
+/* ---------- Collapsible sections + instructions ---------- */
+(function(){
+  var KEY="manbot_music_collapsed_v1", saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){saved={};}
+  function slug(t){return String(t||"section").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+  var toggles=[];
+  function makeCollapsible(el,titleEl,defaultOpen,kind){
+    if(!el||el.dataset.collapsibleDone)return;
+    el.dataset.collapsibleDone="1";
+    var title=(titleEl?titleEl.textContent:"Section").replace(/\s+/g," ").trim();
+    var key=kind+":"+slug(title);
+    var open=Object.prototype.hasOwnProperty.call(saved,key)?!!saved[key]:!!defaultOpen;
+    var btn=document.createElement("button");
+    btn.type="button";btn.className=kind==="panel"?"panel-toggle":"sub-toggle";
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    var label=document.createElement("span");label.textContent=title;
+    var chev=document.createElement("span");chev.className="chev";chev.textContent="▾";chev.setAttribute("aria-hidden","true");
+    btn.appendChild(label);btn.appendChild(chev);
+    var body=document.createElement("div");body.className=kind==="panel"?"panel-body":"sub-body";
+    Array.prototype.slice.call(el.childNodes).forEach(function(n){if(n!==titleEl)body.appendChild(n);});
+    if(titleEl&&titleEl.parentNode===el)el.removeChild(titleEl);
+    body.hidden=!open;
+    el.appendChild(btn);el.appendChild(body);
+    btn.addEventListener("click",function(){
+      open=!open;body.hidden=!open;btn.setAttribute("aria-expanded",open?"true":"false");
+      saved[key]=open;save();
+    });
+    toggles.push({btn:btn,body:body,key:key,set:function(v){open=v;body.hidden=!v;btn.setAttribute("aria-expanded",v?"true":"false");saved[key]=v;}});
+  }
+  /* Instructions first, so they collapse inside their section too */
+  Array.prototype.slice.call(document.querySelectorAll("p.hint,p.wf-note")).forEach(function(p){
+    if(p.closest("details"))return;
+    var d=document.createElement("details");d.className="instr";
+    var sum=document.createElement("summary");sum.textContent="ℹ️ Instructions";
+    p.parentNode.insertBefore(d,p);d.appendChild(sum);d.appendChild(p);
+  });
+  /* Sub-sections: control panels + guide boxes */
+  Array.prototype.slice.call(document.querySelectorAll(".controlpanel,.guidebox")).forEach(function(el){
+    makeCollapsible(el,el.querySelector("h3,label"),false,"sub");
+  });
+  /* Major sections */
+  var wf=document.querySelector(".wf-strip");
+  if(wf)makeCollapsible(wf,wf.querySelector("h2"),false,"panel");
+  Array.prototype.slice.call(document.querySelectorAll(".panel")).forEach(function(el){
+    var h=el.querySelector("h2");var t=h?h.textContent:"";
+    var open=/Beat Sampler|Voice Recorder/.test(t);
+    makeCollapsible(el,h,open,"panel");
+  });
+  /* Expand / collapse all toolbar */
+  var demo=document.querySelector(".wrap.demo");
+  if(demo){
+    var bar=document.createElement("div");bar.className="collapse-toolbar";
+    var ex=document.createElement("button");ex.type="button";ex.textContent="▾ Expand all sections";
+    var co=document.createElement("button");co.type="button";co.textContent="▸ Collapse all sections";
+    ex.addEventListener("click",function(){toggles.forEach(function(t){t.set(true);});save();});
+    co.addEventListener("click",function(){toggles.forEach(function(t){t.set(false);});save();});
+    bar.appendChild(ex);bar.appendChild(co);demo.insertBefore(bar,demo.firstChild);
+  }
+})();
+
 </script>
 </body>
 </html>
